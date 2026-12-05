@@ -1,4 +1,4 @@
-package dev.codegenie.client;
+package com.zacmods.codegenie.client;
 
 import java.io.Reader;
 import java.io.Writer;

@@ -3,22 +3,19 @@
 	"id": "codegenie",
 	"version": "${version}",
 	"name": "Code Genie",
-	"description": "A retro cheat cartridge for Minecraft, inspired by the classic NES Game Genie. Punch in famous 8-bit codes like SXIOPO and get a Minecraft version of the original cheat.",
+	"description": "A retro cheat cartridge for Minecraft. Punch in famous old cheat codes like SXIOPO or IDDQD and get a Minecraft version of the original cheat.",
 	"authors": [
 		"ZacMods"
 	],
-	"contact": {
-		"homepage": "https://modrinth.com/mod/codegenie"
-	},
 	"license": "MIT",
 	"icon": "assets/codegenie/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"dev.codegenie.CodeGenie"
+			"com.zacmods.codegenie.CodeGenie"
 		],
 		"client": [
-			"dev.codegenie.client.CodeGenieClient"
+			"com.zacmods.codegenie.client.CodeGenieClient"
 		]
 	},
 	"mixins": [

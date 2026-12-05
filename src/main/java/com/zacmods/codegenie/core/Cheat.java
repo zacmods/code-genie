@@ -1,4 +1,4 @@
-package dev.codegenie.core;
+package com.zacmods.codegenie.core;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -9,7 +9,7 @@ import java.util.Optional;
  * The codebook, in two sections:
  *
  * <ul>
- *   <li>{@link Section#GAME_GENIE}: real, published NES Game Genie codes (6 or 8 letters,
+ *   <li>{@link Section#CARTRIDGE}: real, published NES cartridge codes (6 or 8 letters,
  *   up to three at once).</li>
  *   <li>{@link Section#CLASSIC}: famous typed-in cheats from other games (Konami code,
  *   IDDQD, HESOYAM, ...), entered as a phrase. Spaces, punctuation and case are ignored,
@@ -26,7 +26,7 @@ import java.util.Optional;
  * <p>Pure Java (no Minecraft classes) so it can be unit-tested on its own.
  */
 public enum Cheat {
-	// ============================================================== Game Genie (NES)
+	// ============================================================== Cartridge codes (NES)
 	INFINITE_LIVES(gg(Kind.TOGGLE, "Infinite Lives", "Super Mario Bros.", "Infinite lives",
 			"A fatal blow becomes a 1-UP: you pop back up at full health.")
 			.codes("SXIOPO")
@@ -341,7 +341,7 @@ public enum Cheat {
 			.alias("WHYSOSERIOUS", "StarCraft II (5 million credits)")
 			.give("emerald_block", 16));
 
-	public enum Section { GAME_GENIE, CLASSIC }
+	public enum Section { CARTRIDGE, CLASSIC }
 
 	public enum Kind { TOGGLE, INSTANT }
 
@@ -362,7 +362,7 @@ public enum Cheat {
 	public final String game;
 	public final String originalEffect;
 	public final String minecraftEffect;
-	/** Game Genie only: each alternative is a set of codes that must all be entered together. */
+	/** Cartridge codes only: each alternative is a set of codes that must all be entered together. */
 	public final List<List<String>> alternatives;
 	/** Typed phrases: the primary phrase (classic cheats) first, then aliases from other games/platforms. */
 	public final List<Alias> phrases;
@@ -454,7 +454,7 @@ public enum Cheat {
 		return sb.toString();
 	}
 
-	/** Matches any phrase or alias of any cheat (Game Genie cheats can have typed aliases too). */
+	/** Matches any phrase or alias of any cheat (cartridge-code cheats can have typed aliases too). */
 	public static Optional<Cheat> findClassic(String raw) {
 		String key = normalizePhrase(raw);
 
@@ -476,7 +476,7 @@ public enum Cheat {
 	// ------------------------------------------------------------------ builder
 
 	private static Spec gg(Kind kind, String title, String game, String originalEffect, String minecraftEffect) {
-		return new Spec(Section.GAME_GENIE, kind, title, game, originalEffect, minecraftEffect);
+		return new Spec(Section.CARTRIDGE, kind, title, game, originalEffect, minecraftEffect);
 	}
 
 	private static Spec classic(Kind kind, String title, String game, String originalEffect, String minecraftEffect) {
@@ -513,7 +513,7 @@ public enum Cheat {
 			this.minecraftEffect = minecraftEffect;
 		}
 
-		/** One Game Genie alternative: all of these codes entered together. */
+		/** One cartridge-code alternative: all of these codes entered together. */
 		Spec codes(String... set) {
 			this.codes.add(List.of(set));
 			return this;

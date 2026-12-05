@@ -1,4 +1,4 @@
-package dev.codegenie.client;
+package com.zacmods.codegenie.client;
 
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.Model;

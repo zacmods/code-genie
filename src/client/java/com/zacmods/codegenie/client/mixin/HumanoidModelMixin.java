@@ -1,4 +1,4 @@
-package dev.codegenie.client.mixin;
+package com.zacmods.codegenie.client.mixin;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -9,7 +9,7 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 
-import dev.codegenie.client.BigHeads;
+import com.zacmods.codegenie.client.BigHeads;
 
 /**
  * DK Mode for humanoids (players, zombies, skeletons, piglins, armor stands...).

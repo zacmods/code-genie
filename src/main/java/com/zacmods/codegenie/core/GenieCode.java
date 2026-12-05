@@ -1,11 +1,11 @@
-package dev.codegenie.core;
+package com.zacmods.codegenie.core;
 
 import java.util.Locale;
 import java.util.Optional;
 
 /**
  * A single NES-style patch code: six or eight letters from the 16-letter alphabet
- * the original cartridge used. Decoding follows the real NES Game Genie bit layout,
+ * the original cartridge used. Decoding follows the real NES cheat-cartridge bit layout,
  * so every valid code maps to the same ROM address/value it did back in 1990.
  *
  * <p>Pure Java (no Minecraft classes) so it can be unit-tested on its own.

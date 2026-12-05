@@ -1,10 +1,10 @@
-package dev.codegenie;
+package com.zacmods.codegenie;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
-import dev.codegenie.core.GenieCode;
+import com.zacmods.codegenie.core.GenieCode;
 
 /**
  * On the real cartridge, a random-but-valid code patched some random byte of the game,

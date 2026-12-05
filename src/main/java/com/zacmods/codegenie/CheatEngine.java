@@ -1,9 +1,10 @@
-package dev.codegenie;
+package com.zacmods.codegenie;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -12,6 +13,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -34,9 +36,9 @@ import net.minecraft.server.permissions.PermissionLevel;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.permission.v1.PermissionContextOwner;
 
-import dev.codegenie.core.Cheat;
-import dev.codegenie.core.CodeMatcher;
-import dev.codegenie.core.GenieCode;
+import com.zacmods.codegenie.core.Cheat;
+import com.zacmods.codegenie.core.CodeMatcher;
+import com.zacmods.codegenie.core.GenieCode;
 
 /**
  * Everything the codes actually do.
@@ -65,7 +67,10 @@ public final class CheatEngine {
 	private static final Set<UUID> PAUSED = new java.util.HashSet<>();
 	/** Set while One-Punch deals its knockout hit, so that hit doesn't trigger another. */
 	private static boolean knockingOut = false;
-	private static final Map<UUID, WarpOrigin> WARP_ORIGINS = new HashMap<>();
+	/** Where World 8 warped you from, kept on the player so it survives restarts. */
+	private static final String WARP_PREFIX = "codegenie.warp.";
+	/** Set when a P-Wing flyer logs out mid-flight, so they're still flying when they come back. */
+	private static final String WAS_FLYING_TAG = "codegenie.pwing_flying";
 
 	private record WarpOrigin(ResourceKey<Level> dimension, double x, double y, double z, float yRot, float xRot) {
 	}
@@ -455,7 +460,7 @@ public final class CheatEngine {
 		MinecraftServer server = Mc.level(player).getServer();
 
 		if (player.level().dimension() == Level.END) {
-			WarpOrigin origin = WARP_ORIGINS.remove(player.getUUID());
+			WarpOrigin origin = takeWarpOrigin(player);
 			ServerLevel target = origin == null ? null : server.getLevel(origin.dimension());
 
 			if (origin != null && target != null) {
@@ -476,13 +481,43 @@ public final class CheatEngine {
 			return;
 		}
 
-		WARP_ORIGINS.put(player.getUUID(), new WarpOrigin(player.level().dimension(), player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot()));
+		saveWarpOrigin(player);
 		buildLandingPad(end);
 		player.teleportTo(end, 100.5, 49.0, 0.5, Set.of(), 90.0F, 0.0F, true);
 		Mc.give(player, "slow_falling", 100, 0);
 		Mc.sound(player, "entity.enderman.teleport", 1.0F, 0.8F);
 		Mc.banner(player, "WORLD 8-1", ChatFormatting.LIGHT_PURPLE);
 		Mc.say(player, "Welcome to World 8. Your princess is in another castle. Enter the code again to warp back.", ChatFormatting.LIGHT_PURPLE);
+	}
+
+	private static void saveWarpOrigin(ServerPlayer player) {
+		takeWarpOrigin(player);
+		player.addTag(WARP_PREFIX + String.format(Locale.ROOT, "%s|%.3f|%.3f|%.3f|%.1f|%.1f",
+				player.level().dimension().identifier(), player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot()));
+	}
+
+	/** Removes and returns the saved warp origin, or null if there isn't a readable one. */
+	private static WarpOrigin takeWarpOrigin(ServerPlayer player) {
+		WarpOrigin found = null;
+
+		for (String tag : new ArrayList<>(player.entityTags())) {
+			if (!tag.startsWith(WARP_PREFIX)) {
+				continue;
+			}
+
+			player.removeTag(tag);
+
+			try {
+				String[] p = tag.substring(WARP_PREFIX.length()).split("\\|");
+				ResourceKey<Level> dimension = ResourceKey.create(Registries.DIMENSION, Identifier.parse(p[0]));
+				found = new WarpOrigin(dimension, Double.parseDouble(p[1]), Double.parseDouble(p[2]), Double.parseDouble(p[3]),
+						Float.parseFloat(p[4]), Float.parseFloat(p[5]));
+			} catch (RuntimeException e) {
+				found = null;
+			}
+		}
+
+		return found;
 	}
 
 	/** Same 5x5 platform vanilla builds for End portal arrivals. */
@@ -598,6 +633,19 @@ public final class CheatEngine {
 			sendDkMode(player, true);
 		}
 
+		// P-Wing flight is taken away at logout (see onLeave); give it back straight away.
+		boolean wasFlying = player.entityTags().contains(WAS_FLYING_TAG);
+		player.removeTag(WAS_FLYING_TAG);
+
+		if (isActive(player, Cheat.P_WING)) {
+			maintain(player, Cheat.P_WING, false);
+
+			if (wasFlying && player.getAbilities().mayfly) {
+				player.getAbilities().flying = true;
+				player.onUpdateAbilities();
+			}
+		}
+
 		if (!CodeGenie.config().joinHint) {
 			return;
 		}
@@ -653,6 +701,27 @@ public final class CheatEngine {
 		player.addTag(HINT_PREFIX + count);
 	}
 
+	/**
+	 * Logout and server stop: take P-Wing flight away before the player is saved, so a player
+	 * never keeps survival flight if the mod is removed or the code is disabled while they're away.
+	 * Their P-Wing comes back when they join again.
+	 */
+	public static void onLeave(ServerPlayer player) {
+		if (isOn(player, Cheat.P_WING) && !player.isCreative() && !player.isSpectator()) {
+			if (player.getAbilities().flying) {
+				player.addTag(WAS_FLYING_TAG);
+			}
+
+			clipWings(player);
+		}
+	}
+
+	public static void onServerStopping(MinecraftServer server) {
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			onLeave(player);
+		}
+	}
+
 	private static void clipWings(ServerPlayer player) {
 		if (!player.isCreative() && !player.isSpectator()) {
 			player.getAbilities().mayfly = false;
@@ -681,6 +750,12 @@ public final class CheatEngine {
 					if (!CodeGenie.config().isDisabled(cheat)) {
 						maintain(player, cheat, refresh);
 					}
+				}
+
+				// P-Wing switched off in the config while someone has it: take the flight away.
+				if (isOn(player, Cheat.P_WING) && CodeGenie.config().isDisabled(Cheat.P_WING)
+						&& player.getAbilities().mayfly && !player.isCreative() && !player.isSpectator()) {
+					clipWings(player);
 				}
 			}
 		}

@@ -1,6 +1,6 @@
 {
 	"required": true,
-	"package": "dev.codegenie.client.mixin",
+	"package": "com.zacmods.codegenie.client.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"EntityModelMixin",

@@ -1,4 +1,4 @@
-package dev.codegenie.core;
+package com.zacmods.codegenie.core;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -8,11 +8,11 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Turns what a player typed into matched cheats, unknown-but-valid Game Genie codes
+ * Turns what a player typed into matched cheats, unknown-but-valid cartridge codes
  * (which "glitch"), and invalid input.
  *
  * <p>A whole-input match against the classic cheat phrases is tried first, so
- * {@code /genie power overwhelming} and {@code /genie IDDQD} work as well as Game Genie codes.
+ * {@code /genie power overwhelming} and {@code /genie IDDQD} work as well as cartridge codes.
  *
  * <p>Pure Java (no Minecraft classes) so it can be unit-tested on its own.
  */
@@ -60,7 +60,7 @@ public final class CodeMatcher {
 			return classicHit(classic.get(), input);
 		}
 
-		// Someone typing a Game Genie code into the cheat field still gets it.
+		// Someone typing a cartridge code into the cheat field still gets it.
 		Result genie = match(input);
 
 		if (!genie.cheats().isEmpty() || !genie.unknown().isEmpty()) {
@@ -70,7 +70,7 @@ public final class CodeMatcher {
 		return new Result(List.of(), List.of(), List.of(), List.of(), false, input.trim(), 1);
 	}
 
-	/** Input from {@code /genie <codes>}: a classic phrase, or up to three Game Genie codes. */
+	/** Input from {@code /genie <codes>}: a classic phrase, or up to three cartridge codes. */
 	public static Result match(String input) {
 		Optional<Cheat> classic = Cheat.findClassic(input);
 

@@ -1,6 +1,6 @@
 # Code Genie (Fabric, Minecraft 26.3)
 
-A retro cheat cartridge for Minecraft, inspired by the NES Game Genie. See `MODRINTH.md` for the player-facing description and the full codebook. That file is ready to paste into the Modrinth project page.
+A retro cheat cartridge for Minecraft. Press **G** (or use `/genie` and `/cheat`), punch in a famous old cheat code, and get a Minecraft version of what it did in the original game. `/genie list` shows the full codebook in game.
 
 ## Build the jar
 
@@ -16,20 +16,22 @@ The mod jar is `build/libs/codegenie-1.0.0+26.3.jar`. Upload that one, not the `
 
 **Test it in game:** `./gradlew runClient` starts a dev client with the mod loaded.
 
-## Publish on Modrinth
+## Download
 
-1. Create a project at modrinth.com → *Create a project* → type **Mod**.
-2. Icon: `modrinth-icon-512.png`. Description: paste `MODRINTH.md`.
-3. Settings: client side **Optional**, server side **Required**. Suggested categories: Game Mechanics, Utility. License: MIT.
-4. Upload version: the jar above. Loader **Fabric**, game version **26.3**, version number `1.0.0+26.3`.
-5. Add dependency: **Fabric API** (required).
+Code Genie is published on CurseForge by **ZacMods**. It needs [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) and is required on the server, optional on the client. The project logo is `logo-512.png`.
+
+## License
+
+MIT. See `LICENSE`.
+
+*Not affiliated with or endorsed by Mojang or any of the game or accessory makers whose codes are referenced. Game titles are used only to say where each code came from.*
 
 ## Layout
 
 ```
-src/main/java/dev/codegenie/
-  core/GenieCode.java     NES Game Genie alphabet + real decoder (pure Java)
-  core/Cheat.java         the codebook (Game Genie + Classic sections)
+src/main/java/com/zacmods/codegenie/
+  core/GenieCode.java     NES cartridge-code alphabet + real decoder (pure Java)
+  core/Cheat.java         the codebook (Cartridge + Classic sections)
   core/CodeMatcher.java   turns typed input into cheats / glitches / errors
   CheatEngine.java        what every code does (effects, events, warp, lives)
   Glitches.java           harmless random effects for unknown codes
@@ -37,7 +39,7 @@ src/main/java/dev/codegenie/
   GenieConfig.java        config/codegenie.json
   Mc.java                 small helpers over vanilla APIs
   DkModePayload.java      server-to-client packet that switches DK Mode
-src/client/java/dev/codegenie/client/
+src/client/java/com/zacmods/codegenie/client/
   CodeGenieClient.java    G keybind
   GenieScreen.java        code-entry screen (sends /genie ... or /genie cheat ...)
   BigHeads.java           DK Mode head scaling
@@ -55,11 +57,11 @@ LIQUOR(classic(Kind.INSTANT, "Drunk Mode", "GTA V", "Drunk mode", "A minute of N
         .effect("nausea", 60, 0)),
 ```
 
-- **Matching:** `.codes(...)` adds a Game Genie code set (6 or 8 letters from `APZLGITYEOXUKSVN`), `.phrase(...)` adds a classic cheat's main spelling, and `.alias(text, source)` adds another way to enter it.
+- **Matching:** `.codes(...)` adds a cartridge code set (6 or 8 letters from `APZLGITYEOXUKSVN`), `.phrase(...)` adds a classic cheat's main spelling, and `.alias(text, source)` adds another way to enter it.
 - **Effects:** `.effect(id, amplifier)` is kept on while a toggle is on. `.effect(id, seconds, amplifier)` applies once for an instant cheat.
 - **One-off rewards:** `.give(item, count)`, `.lives(n)`, `.heal()`, `.feed()`, `.spawn(entity, count)`, `.star()` (Starman-style invincibility), `.banner(text)` and `.says(text)`.
 
-Everything uses vanilla registry ids. Anything more unusual gets a `case` in `CheatEngine.fire(...)` (instant) or `CheatEngine.maintain(...)` (toggle). The tables in `MODRINTH.md` were generated from the enum.
+Everything uses vanilla registry ids. Anything more unusual gets a `case` in `CheatEngine.fire(...)` (instant) or `CheatEngine.maintain(...)` (toggle). `/genie list` builds the in-game codebook from the enum.
 
 ### Porting to another Minecraft version
 

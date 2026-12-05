@@ -1,4 +1,4 @@
-package dev.codegenie;
+package com.zacmods.codegenie;
 
 import java.util.Optional;
 

@@ -1,4 +1,4 @@
-package dev.codegenie;
+package com.zacmods.codegenie;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -19,8 +19,8 @@ import net.minecraft.server.level.ServerPlayer;
 import java.util.ArrayList;
 import java.util.List;
 
-import dev.codegenie.core.Cheat;
-import dev.codegenie.core.CodeMatcher;
+import com.zacmods.codegenie.core.Cheat;
+import com.zacmods.codegenie.core.CodeMatcher;
 
 /**
  * {@code /genie <code> [code] [code]}, {@code /genie list}, {@code /genie active}, {@code /genie off}.
@@ -45,9 +45,9 @@ final class GenieCommand {
 		return Commands.literal(name)
 				.executes(GenieCommand::help)
 				.then(Commands.literal("list").executes(GenieCommand::listHelp)
-						.then(Commands.literal("genie").executes(ctx -> list(ctx, Cheat.Section.GAME_GENIE, 1))
+						.then(Commands.literal("cartridge").executes(ctx -> list(ctx, Cheat.Section.CARTRIDGE, 1))
 								.then(Commands.argument("page", IntegerArgumentType.integer(1))
-										.executes(ctx -> list(ctx, Cheat.Section.GAME_GENIE, IntegerArgumentType.getInteger(ctx, "page")))))
+										.executes(ctx -> list(ctx, Cheat.Section.CARTRIDGE, IntegerArgumentType.getInteger(ctx, "page")))))
 						.then(Commands.literal("classic").executes(ctx -> list(ctx, Cheat.Section.CLASSIC, 1))
 								.then(Commands.argument("page", IntegerArgumentType.integer(1))
 										.executes(ctx -> list(ctx, Cheat.Section.CLASSIC, IntegerArgumentType.getInteger(ctx, "page"))))))
@@ -104,11 +104,11 @@ final class GenieCommand {
 	private static final int PAGE_SIZE = 8;
 
 	private static int listHelp(CommandContext<CommandSourceStack> ctx) {
-		int genie = count(Cheat.Section.GAME_GENIE);
+		int genie = count(Cheat.Section.CARTRIDGE);
 		int classic = count(Cheat.Section.CLASSIC);
 		send(ctx, Mc.prefix().append(Component.literal("Codebook").withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD)));
-		send(ctx, Component.literal("  /genie list genie").withStyle(ChatFormatting.WHITE)
-				.append(Component.literal("  " + genie + " Game Genie codes (NES)").withStyle(ChatFormatting.GRAY)));
+		send(ctx, Component.literal("  /genie list cartridge").withStyle(ChatFormatting.WHITE)
+				.append(Component.literal("  " + genie + " cartridge codes (NES)").withStyle(ChatFormatting.GRAY)));
 		send(ctx, Component.literal("  /genie list classic [page]").withStyle(ChatFormatting.WHITE)
 				.append(Component.literal("  " + classic + " classic cheat codes, " + pages(classic) + " pages").withStyle(ChatFormatting.GRAY)));
 		return 1;
@@ -141,7 +141,7 @@ final class GenieCommand {
 
 		int pages = pages(cheats.size());
 		int p = Math.min(page, pages);
-		String name = section == Cheat.Section.GAME_GENIE ? "Game Genie Codes (NES)" : "Classic Cheat Codes";
+		String name = section == Cheat.Section.CARTRIDGE ? "Cartridge Codes (NES)" : "Classic Cheat Codes";
 		send(ctx, Mc.prefix().append(Component.literal(name).withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD))
 				.append(Component.literal("  page " + p + "/" + pages + "  (\u21ba = toggle, \u2605 = instant)").withStyle(ChatFormatting.DARK_GRAY)));
 
@@ -166,7 +166,7 @@ final class GenieCommand {
 		}
 
 		if (p < pages) {
-			send(ctx, Component.literal("  More: /genie list " + (section == Cheat.Section.GAME_GENIE ? "genie " : "classic ") + (p + 1))
+			send(ctx, Component.literal("  More: /genie list " + (section == Cheat.Section.CARTRIDGE ? "cartridge " : "classic ") + (p + 1))
 					.withStyle(ChatFormatting.DARK_GRAY));
 		}
 

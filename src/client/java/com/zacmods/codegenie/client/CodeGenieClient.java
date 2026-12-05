@@ -1,4 +1,4 @@
-package dev.codegenie.client;
+package com.zacmods.codegenie.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import org.lwjgl.sdl.SDLScancode;
@@ -11,8 +11,8 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
-import dev.codegenie.DkModePayload;
-import dev.codegenie.HelloPayload;
+import com.zacmods.codegenie.DkModePayload;
+import com.zacmods.codegenie.HelloPayload;
 
 public final class CodeGenieClient implements ClientModInitializer {
 	public static final KeyMapping OPEN_GENIE = KeyMappingHelper.registerKeyMapping(new KeyMapping(

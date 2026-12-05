@@ -1,4 +1,4 @@
-package dev.codegenie;
+package com.zacmods.codegenie;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -7,6 +7,7 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -28,6 +29,8 @@ public final class CodeGenie implements ModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(DkModePayload.TYPE, DkModePayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(HelloPayload.TYPE, HelloPayload.CODEC);
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> CheatEngine.onJoin(handler.player));
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> CheatEngine.onLeave(handler.player));
+		ServerLifecycleEvents.SERVER_STOPPING.register(CheatEngine::onServerStopping);
 
 		CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> GenieCommand.register(dispatcher));
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(CheatEngine::allowDamage);

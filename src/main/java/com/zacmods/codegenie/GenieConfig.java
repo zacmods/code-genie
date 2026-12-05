@@ -1,4 +1,4 @@
-package dev.codegenie;
+package com.zacmods.codegenie;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -14,7 +14,7 @@ import com.google.gson.GsonBuilder;
 
 import net.fabricmc.loader.api.FabricLoader;
 
-import dev.codegenie.core.Cheat;
+import com.zacmods.codegenie.core.Cheat;
 
 /** {@code config/codegenie.json}. Created with defaults on first launch. */
 public final class GenieConfig {
@@ -41,7 +41,7 @@ public final class GenieConfig {
 	public boolean protectOtherPlayers = true;
 
 	/**
-	 * Like a real Game Genie changing the whole game: a code entered by anyone applies to everyone.
+	 * Like a real cheat cartridge changing the whole game: a code entered by anyone applies to everyone.
 	 * Toggles turn on or off for all players; rewards (items, effects, lives) go to everyone online.
 	 * Location-based cheats (warps, spawns, Ice Beam, map reveal, Skyfall) still affect only the one who entered them.
 	 */

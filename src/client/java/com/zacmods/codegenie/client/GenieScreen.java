@@ -1,4 +1,4 @@
-package dev.codegenie.client;
+package com.zacmods.codegenie.client;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,13 +16,13 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 
-import dev.codegenie.core.GenieCode;
+import com.zacmods.codegenie.core.GenieCode;
 
 /**
  * The code-entry screen, in two parts:
  *
  * <ul>
- *   <li>GAME GENIE CODES: two rows of eight letters and three code lines, like the original cartridge.</li>
+ *   <li>CARTRIDGE CODES: two rows of eight letters and three code lines, like the original cartridge.</li>
  *   <li>CLASSIC CHEAT CODES: a free-text field for things like IDDQD, HESOYAM or the Konami
  *   code (the arrow keys type arrows). It has the cursor when the screen opens.</li>
  * </ul>
@@ -63,7 +63,7 @@ public final class GenieScreen extends Screen {
 			InputConstants.KEY_5, InputConstants.KEY_6, InputConstants.KEY_7, InputConstants.KEY_8, InputConstants.KEY_9
 	};
 
-	// Game Genie lines are kept between openings, like codes staying on the cartridge until you power off.
+	// Cartridge code lines are kept between openings, like codes staying on the cartridge until you power off.
 	private static final StringBuilder[] CODES = {new StringBuilder(), new StringBuilder(), new StringBuilder()};
 	private static int activeLine = 0;
 
@@ -93,7 +93,7 @@ public final class GenieScreen extends Screen {
 			this.addRenderableWidget(Button.builder(Component.literal(String.valueOf(i + 1)), b -> focusLine(line))
 					.pos(this.left + 8, lineY(i) - 1)
 					.size(20, 20)
-					.tooltip(Tooltip.create(Component.literal("Edit Game Genie line " + (i + 1))))
+					.tooltip(Tooltip.create(Component.literal("Edit cartridge code line " + (i + 1))))
 					.build());
 		}
 
@@ -405,7 +405,7 @@ public final class GenieScreen extends Screen {
 
 		boolean blink = (System.currentTimeMillis() / 400) % 2 == 0;
 
-		graphics.text(this.font, "GAME GENIE CODES", this.left + 8, this.top + 21, 0xFFC8A040, false);
+		graphics.text(this.font, "CARTRIDGE CODES", this.left + 8, this.top + 21, 0xFFC8A040, false);
 
 		for (int line = 0; line < LINES; line++) {
 			int y = lineY(line);
