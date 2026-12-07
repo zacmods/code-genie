@@ -153,6 +153,8 @@ const P_TOGGLES = `${NS}:toggles`;
 const P_LIVES = `${NS}:lives`;
 const P_WARP = `${NS}:warp_origin`;
 const P_HINTS = `${NS}:hints`;
+const P_GOT_CARTRIDGE = `${NS}:got_cartridge`;
+const CARTRIDGE = `${NS}:cartridge`;
 
 function toggles(player) {
   return parseJson(player.getDynamicProperty(P_TOGGLES), []);
@@ -705,6 +707,11 @@ world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
   if (!initialSpawn) return;
   system.runTimeout(() => {
     if (!player.isValid) return;
+    if (!player.getDynamicProperty(P_GOT_CARTRIDGE)) {
+      player.setDynamicProperty(P_GOT_CARTRIDGE, true);
+      giveCartridge(player);
+      say(player, "§aHere's your Code Genie cartridge. Use it to enter codes; sneak and use it for the codebook.");
+    }
     if (settings().sharedCartridge) {
       const other = world.getAllPlayers().find((p) => p.id !== player.id);
       if (other) for (const cheat of C.CHEATS) if (cheat.kind === "toggle") setToggle(player, cheat, isOn(other, cheat));
@@ -713,9 +720,14 @@ world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
     const shown = Number(player.getDynamicProperty(P_HINTS) ?? 0);
     if (shown >= 3) return;
     player.setDynamicProperty(P_HINTS, shown + 1);
-    player.sendMessage(`${PREFIX}§7This world has Code Genie, a retro cheat cartridge. Try §e/codegenie:cheat iddqd§7 or §e/codegenie:genie SXIOPO§7, and §e/codegenie:list§7 for the codebook. §e/codegenie:genie§7 on its own opens the code screen.`);
+    player.sendMessage(`${PREFIX}§7This world has Code Genie, a retro cheat cartridge. Try §e/codegenie:cheat iddqd§7 or §e/codegenie:genie SXIOPO§7, and §e/codegenie:list§7 for the codebook, or just use your Code Genie cartridge.`);
   }, 40);
 });
+
+function giveCartridge(player) {
+  const leftover = player.getComponent("minecraft:inventory")?.container?.addItem(new ItemStack(CARTRIDGE, 1));
+  if (leftover) player.dimension.spawnItem(leftover, player.location);
+}
 
 function markUsed(player) {
   if (Number(player.getDynamicProperty(P_HINTS) ?? 0) < 3) player.setDynamicProperty(P_HINTS, 3);
@@ -829,7 +841,14 @@ function listInChat(player, section) {
   }
 }
 
-system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
+system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry, itemComponentRegistry }) => {
+  // The cartridge item: use it for the code screen, sneak + use for the codebook.
+  itemComponentRegistry.registerCustomComponent(CARTRIDGE, {
+    onUse: ({ source: player }) => {
+      system.run(() => (player.isSneaking ? openCodebook(player) : openEntry(player)));
+    },
+  });
+
   registry.registerEnum(`${NS}:section`, ["cartridge", "classic"]);
   const base = { permissionLevel: CommandPermissionLevel.Any, cheatsRequired: false };
   const asPlayer = (fn) => (origin, ...args) => {
@@ -874,6 +893,9 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
     openCodebook(player, section);
   }));
 
+  registry.registerCommand({ ...base, name: `${NS}:cartridge`, description: "Get a Code Genie cartridge." },
+    asPlayer((player) => giveCartridge(player)));
+
   registry.registerCommand({ ...base, name: `${NS}:active`, description: "What's plugged into Code Genie right now." },
     asPlayer((player) => {
       const list = activeToggles(player);
@@ -899,6 +921,7 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
   registry.registerCommand({ ...base, name: `${NS}:help`, description: "Code Genie commands." },
     asPlayer((player) => [
       "§6Code Genie",
+      "§eUse the Code Genie cartridge§r to enter codes; sneak + use for the codebook. Lost it? /codegenie:cartridge",
       "§e/codegenie:genie§r: open the code screen",
       "§e/codegenie:genie <code> [code] [code]§r: enter up to 3 codes (enter a toggle again to switch it off)",
       "§e/codegenie:cheat <phrase>§r: classic cheats, e.g. /codegenie:cheat iddqd or /codegenie:cheat power overwhelming",

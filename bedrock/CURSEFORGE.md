@@ -4,7 +4,8 @@
 
 ## How to enter codes (no cheats needed)
 
-- **`/codegenie:genie`** opens the code screen: three cartridge code lines and a classic cheat line.
+- **The Code Genie cartridge:** every player gets one the first time they join. **Use it** to open the code screen (three cartridge code lines and a classic cheat line). **Sneak + use** it to browse the codebook. Craft another with **4 gold ingots, a glass pane and redstone** (`G P G` / `G R G`), or get one with `/codegenie:cartridge`.
+- **`/codegenie:genie`** opens the code screen too.
 - **`/codegenie:genie SXIOPO`**: enter up to three Game Genie codes at once.
 - **`/codegenie:cheat iddqd`**: a classic cheat. Spaces and case don't matter, so `/codegenie:cheat power overwhelming` works too.
 - **`/codegenie:list`**: the codebook, in chat and as screens you can browse. Pick a cheat to see what it did in the original game, and enter it with one tap.
@@ -94,6 +95,7 @@ Many cheats have other spellings from other games and platforms (GTA phone numbe
 ## Requirements
 
 - Minecraft Bedrock **26.60** or newer. No experimental toggles needed.
+- Turn on **both** the behavior pack and the resource pack (importing the .mcaddon adds both).
 
 *Not affiliated with or endorsed by Mojang or any of the game or accessory makers whose codes are referenced. Game titles are used only to say where each code came from.*
 

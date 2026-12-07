@@ -4,8 +4,8 @@
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync, rmSync } from "node:fs";
 import * as C from "../scripts/codebook.js";
-import { Player, Entity, players, dimensions, registry, startup, step, flush, hurt, EntityDamageCause, PlayerPermissionLevel } from "./mock-server.js";
-import { answers } from "./mock-ui.js";
+import { Player, Entity, players, dimensions, registry, startup, step, flush, hurt, world, EntityDamageCause, PlayerPermissionLevel } from "./mock-server.js";
+import { answers, shown } from "./mock-ui.js";
 
 let passed = 0;
 async function test(name, fn) {
@@ -228,6 +228,33 @@ await test("the code screen sends codes and a cheat together", async () => {
 await test("DK Mode explains that it isn't available on Bedrock", () => {
   cmd(zac, "cheat", "dk", "mode");
   assert.ok(zac.messages.at(-1).includes("Not available on Bedrock"));
+});
+
+await test("every player gets a Code Genie cartridge the first time they join, once", () => {
+  const newcomer = new Player("Newcomer");
+  world.afterEvents.playerSpawn.fire({ player: newcomer, initialSpawn: true });
+  step(2);
+  assert.equal(newcomer.container.count("codegenie:cartridge"), 1);
+  world.afterEvents.playerSpawn.fire({ player: newcomer, initialSpawn: true });
+  step(2);
+  assert.equal(newcomer.container.count("codegenie:cartridge"), 1, "only the first time");
+  cmd(newcomer, "cartridge");
+  assert.equal(newcomer.container.count("codegenie:cartridge"), 2, "/codegenie:cartridge gives another");
+  players.splice(players.indexOf(newcomer), 1);
+});
+
+await test("using the cartridge opens the code screen; sneak + use opens the codebook", async () => {
+  answers.push({ canceled: false, formValues: ["", "", "", "rosebud"] });
+  registry.items["codegenie:cartridge"].onUse({ source: zac });
+  await settle();
+  assert.equal(shown.at(-1)._title, "Code Genie");
+  assert.ok(zac.messages.some((m) => m.includes("Rosebud")));
+  zac.isSneaking = true;
+  answers.push(undefined);
+  registry.items["codegenie:cartridge"].onUse({ source: zac });
+  await settle();
+  assert.equal(shown.at(-1)._title, "Codebook");
+  zac.isSneaking = false;
 });
 
 console.log(`\n${passed} checks passed`);

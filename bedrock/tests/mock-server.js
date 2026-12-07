@@ -20,7 +20,10 @@ export class ItemStack {
 class Container {
   constructor() { this.slots = []; }
   addItem(s) { this.slots.push(s); return undefined; }
-  count(id) { return this.slots.filter((s) => s.typeId === `minecraft:${id}`).reduce((n, s) => n + s.amount, 0); }
+  count(id) {
+    const full = id.includes(":") ? id : `minecraft:${id}`;
+    return this.slots.filter((s) => s.typeId === full).reduce((n, s) => n + s.amount, 0);
+  }
 }
 
 export const players = [];
@@ -78,7 +81,7 @@ export class Player extends Entity {
     this.props = new Map(); this.messages = []; this.titles = []; this.sounds = [];
     this.container = new Container();
     this.hunger = { currentValue: 20, setCurrentValue(v) { this.currentValue = v; } };
-    this.mode = GameMode.Survival; this.isOnGround = true; this.isInWater = false;
+    this.mode = GameMode.Survival; this.isOnGround = true; this.isInWater = false; this.isSneaking = false;
     this.onScreenDisplay = { setTitle: (t) => this.titles.push(t), setActionBar: () => {} };
     this.inputInfo = { getButtonState: () => ButtonState.Released, getMovementVector: () => ({ x: 0, y: 0 }) };
     players.push(this);
@@ -118,7 +121,7 @@ export const world = {
 
 const queue = [];
 const intervals = [];
-export const registry = { commands: {}, enums: {} };
+export const registry = { commands: {}, enums: {}, items: {} };
 export const system = {
   currentTick: 0,
   runInterval: (fn) => { intervals.push(fn); return intervals.length; },
@@ -129,6 +132,7 @@ export const system = {
 
 export function startup() {
   system.beforeEvents.startup.fire({
+    itemComponentRegistry: { registerCustomComponent: (n, c) => { registry.items[n] = c; } },
     customCommandRegistry: {
       registerEnum: (n, v) => { registry.enums[n] = v; },
       registerCommand: (def, fn) => { registry.commands[def.name] = { def, fn }; },

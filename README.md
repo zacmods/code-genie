@@ -28,16 +28,17 @@ MIT. See `LICENSE`.
 
 ## Bedrock Edition
 
-The `bedrock/` folder makes the Bedrock add-on (`Code-Genie.mcpack`, a behavior pack for Bedrock 26.60+, no experiments). GitHub builds it on every push: download **code-genie-mcpack** from the run's *Artifacts*. To build it yourself: `python3 bedrock/build_packs.py . build/bedrock`. Store text: `bedrock/CURSEFORGE.md`.
+The `bedrock/` folder makes the Bedrock add-on (`Code-Genie.mcaddon`, Bedrock 26.60+, no experiments). GitHub builds it on every push: download **code-genie-mcaddon** from the run's *Artifacts*. To build it yourself: `python3 bedrock/build_packs.py . build/bedrock`. Store text: `bedrock/CURSEFORGE.md`.
 
 | Path | What it is |
 |---|---|
 | `bedrock/scripts/codebook.js` | The codebook and matching, converted from `Cheat.java`, `GenieCode.java` and `CodeMatcher.java` (gives identical results) |
 | `bedrock/scripts/main.js` | What each cheat does, toggles, lives, damage rules, warp, screens, settings, commands |
-| `bedrock/tests/` | 18 checks, the codebook plus cheats played against a mock of the game: `node bedrock/tests/test.mjs` |
+| `bedrock/textures/cartridge.png` | The cartridge item: the mod's logo at 32x32, pixel for pixel |
+| `bedrock/tests/` | 20 checks, the codebook plus cheats played against a mock of the game: `node bedrock/tests/test.mjs` |
 
 Differences from Java, because Bedrock add-ons work differently:
-- Commands are namespaced (`/codegenie:genie`, `/codegenie:cheat`, `/codegenie:list`...), and `/codegenie:genie` on its own opens the code screen instead of the G key.
+- Instead of the G key, every player gets a **Code Genie cartridge** item on their first join (use: code screen, sneak + use: codebook; craftable: `GPG`/`GRG` with gold, a glass pane and redstone). Commands are namespaced (`/codegenie:genie`, `/codegenie:cheat`, `/codegenie:list`, `/codegenie:cartridge`...).
 - Settings live in the world and are changed by operators with `/codegenie:settings`.
 - Bedrock has no Glowing, Dolphin's Grace or Luck effects: Black Sheep Wall marks creatures with sparkles, GOTGILLS gives Speed II and Conduit Power, and glitches use the nearest effect.
 - **DK Mode** isn't available (add-ons can't resize every creature's head). **P-Wing** is flight by holding jump in the air, since add-ons can't give Survival players real flight.

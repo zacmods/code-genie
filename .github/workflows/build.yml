@@ -35,5 +35,5 @@ jobs:
       - name: capture bedrock add-on
         uses: actions/upload-artifact@v7
         with:
-          name: code-genie-mcpack
-          path: build/bedrock/Code-Genie.mcpack
+          name: code-genie-mcaddon
+          path: build/bedrock/Code-Genie.mcaddon
