@@ -26,6 +26,23 @@ MIT. See `LICENSE`.
 
 *Not affiliated with or endorsed by Mojang or any of the game or accessory makers whose codes are referenced. Game titles are used only to say where each code came from.*
 
+## Bedrock Edition
+
+The `bedrock/` folder makes the Bedrock add-on (`Code-Genie.mcpack`, a behavior pack for Bedrock 26.60+, no experiments). GitHub builds it on every push: download **code-genie-mcpack** from the run's *Artifacts*. To build it yourself: `python3 bedrock/build_packs.py . build/bedrock`. Store text: `bedrock/CURSEFORGE.md`.
+
+| Path | What it is |
+|---|---|
+| `bedrock/scripts/codebook.js` | The codebook and matching, converted from `Cheat.java`, `GenieCode.java` and `CodeMatcher.java` (gives identical results) |
+| `bedrock/scripts/main.js` | What each cheat does, toggles, lives, damage rules, warp, screens, settings, commands |
+| `bedrock/tests/` | 18 checks, the codebook plus cheats played against a mock of the game: `node bedrock/tests/test.mjs` |
+
+Differences from Java, because Bedrock add-ons work differently:
+- Commands are namespaced (`/codegenie:genie`, `/codegenie:cheat`, `/codegenie:list`...), and `/codegenie:genie` on its own opens the code screen instead of the G key.
+- Settings live in the world and are changed by operators with `/codegenie:settings`.
+- Bedrock has no Glowing, Dolphin's Grace or Luck effects: Black Sheep Wall marks creatures with sparkles, GOTGILLS gives Speed II and Conduit Power, and glitches use the nearest effect.
+- **DK Mode** isn't available (add-ons can't resize every creature's head). **P-Wing** is flight by holding jump in the air, since add-ons can't give Survival players real flight.
+- When adding a code to `Cheat.java`, add the same entry to `bedrock/scripts/codebook.js` (same builder methods).
+
 ## Layout
 
 ```
