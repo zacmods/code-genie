@@ -1,4 +1,4 @@
-# Code Genie (Fabric, Minecraft 26.3)
+# Code Genie (Fabric, Minecraft 26.4)
 
 A retro cheat cartridge for Minecraft. Press **G** (or use `/genie` and `/cheat`), punch in a famous old cheat code, and get a Minecraft version of what it did in the original game. `/genie list` shows the full codebook in game.
 
@@ -10,7 +10,7 @@ You need **JDK 25** (Minecraft 26.x requires Java 25).
 ./gradlew build
 ```
 
-The mod jar is `build/libs/codegenie-1.0.0+26.3.jar`. Upload that one, not the `-sources` jar.
+The mod jar is `build/libs/codegenie-1.0.0+26.4.jar`. Upload that one, not the `-sources` jar.
 
 **No local Java?** Push this folder to a GitHub repository. The included workflow (`.github/workflows/build.yml`) builds on every push. Download the jar from the run's **codegenie-jar** artifact.
 
@@ -66,3 +66,16 @@ Everything uses vanilla registry ids. Anything more unusual gets a `case` in `Ch
 ### Porting to another Minecraft version
 
 Bump `minecraft_version`, `loader_version`, `loom_version` and `fabric_api_version` in `gradle.properties` (current values are on https://fabricmc.net/develop). Effects, sounds and items are looked up by registry id strings (e.g. `"jump_boost"`), so most of `CheatEngine` stays the same between versions. The client screen uses the 26.x GUI API (`GuiGraphicsExtractor`, `extractRenderState`), so it would need small changes for 1.21.x.
+
+## Minecraft versions
+
+Each jar works with one Minecraft version (and that version's hotfixes, like 26.4.1). The jar name ends in the version it's for.
+
+| Minecraft | Branch | Jar name ends in |
+|---|---|---|
+| 26.4 | `main` | `+26.4.jar` |
+| 26.3 | `26.3` | `+26.3.jar` |
+
+To build the 26.3 version, run the build on the `26.3` branch (Actions tab → pick the branch), or check it out and run `./gradlew build`.
+
+When the next Minecraft version comes out, first copy `main` to a branch named after the current version (for example `26.4`), then update `main` to the new version. Players on older versions can keep using the older files on CurseForge/Modrinth.
