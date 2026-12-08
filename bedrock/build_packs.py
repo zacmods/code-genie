@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BP = f"{OUT}/Code Genie BP"
 RP = f"{OUT}/Code Genie RP"
 
-VERSION = [1, 0, 0]
+VERSION = [1, 0, 1]
 MIN_ENGINE = [1, 26, 60]
 # Keep these UUIDs the same in every release, or worlds lose the pack.
 BP_UUID = "523752d4-590d-443b-9630-776a66b955fc"
@@ -44,7 +44,6 @@ w(f"{BP}/items/cartridge.json", {
     "minecraft:item": {
         "description": {"identifier": "codegenie:cartridge", "menu_category": {"category": "items"}},
         "components": {
-            "codegenie:cartridge": {},
             "minecraft:display_name": {"value": "Code Genie"},
             "minecraft:icon": "codegenie_cartridge",
             "minecraft:max_stack_size": 1,

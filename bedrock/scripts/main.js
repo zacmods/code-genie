@@ -841,13 +841,14 @@ function listInChat(player, section) {
   }
 }
 
-system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry, itemComponentRegistry }) => {
-  // The cartridge item: use it for the code screen, sneak + use for the codebook.
-  itemComponentRegistry.registerCustomComponent(CARTRIDGE, {
-    onUse: ({ source: player }) => {
-      system.run(() => (player.isSneaking ? openCodebook(player) : openEntry(player)));
-    },
-  });
+// The cartridge item: use it for the code screen, sneak + use for the codebook. It's heard through the
+// world's item-use event (as in the other ZacMods add-ons), so the item needs no custom component.
+world.beforeEvents.itemUse.subscribe(({ source: player, itemStack }) => {
+  if (itemStack.typeId !== CARTRIDGE || !(player instanceof Player)) return;
+  system.run(() => (player.isSneaking ? openCodebook(player) : openEntry(player)));
+});
+
+system.beforeEvents.startup.subscribe(({ customCommandRegistry: registry }) => {
 
   registry.registerEnum(`${NS}:section`, ["cartridge", "classic"]);
   const base = { permissionLevel: CommandPermissionLevel.Any, cheatsRequired: false };

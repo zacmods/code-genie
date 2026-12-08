@@ -111,7 +111,7 @@ function signal() {
 const worldProps = new Map();
 export const world = {
   afterEvents: { entityHurt: signal(), entityDie: signal(), playerSpawn: signal() },
-  beforeEvents: { entityHurt: signal() },
+  beforeEvents: { entityHurt: signal(), itemUse: signal() },
   getAllPlayers: () => players,
   getDimension: (id) => dimensions[id],
   getDefaultSpawnLocation: () => ({ x: 0, y: 64, z: 0 }),

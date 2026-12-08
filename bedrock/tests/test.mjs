@@ -245,16 +245,20 @@ await test("every player gets a Code Genie cartridge the first time they join, o
 
 await test("using the cartridge opens the code screen; sneak + use opens the codebook", async () => {
   answers.push({ canceled: false, formValues: ["", "", "", "rosebud"] });
-  registry.items["codegenie:cartridge"].onUse({ source: zac });
+  world.beforeEvents.itemUse.fire({ source: zac, itemStack: { typeId: "codegenie:cartridge" } });
   await settle();
   assert.equal(shown.at(-1)._title, "Code Genie");
   assert.ok(zac.messages.some((m) => m.includes("Rosebud")));
   zac.isSneaking = true;
   answers.push(undefined);
-  registry.items["codegenie:cartridge"].onUse({ source: zac });
+  world.beforeEvents.itemUse.fire({ source: zac, itemStack: { typeId: "codegenie:cartridge" } });
   await settle();
   assert.equal(shown.at(-1)._title, "Codebook");
   zac.isSneaking = false;
+  const count = shown.length;
+  world.beforeEvents.itemUse.fire({ source: zac, itemStack: { typeId: "minecraft:stick" } });
+  await settle();
+  assert.equal(shown.length, count, "other items don't open it");
 });
 
 console.log(`\n${passed} checks passed`);
