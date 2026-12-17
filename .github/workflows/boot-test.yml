@@ -102,6 +102,9 @@ jobs:
           sleep 3
           echo "---- errors and warnings ----"
           grep -E '/(ERROR|WARN)\]|Exception|Caused by|Mixin' client.log | head -80 || true
+          echo "---- graphics ----"
+          grep -iE 'backend|graphics|GLX|options' client.log | grep -v '^\s*at ' | head -20 || true
+          head -c 400 $LOADER/run/options.txt || true; echo
           echo "---- checks ----"
           grep -qE 'Created: .*textures/atlas' client.log || { echo "Client never finished loading resources"; tail -80 client.log; exit 1; }
           grep -q 'Code Genie plugged in' client.log || { echo "Code Genie didn't start"; exit 1; }
