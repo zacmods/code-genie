@@ -1,7 +1,5 @@
-# Automatically build the project and run any configured tests for every push
-# and submitted pull request. This can help catch issues that only occur on
-# certain platforms or Java versions, and provides a first line of defence
-# against bad commits.
+# Builds the Fabric, NeoForge and Forge jars on every push and pull request.
+# Download them from the run's "codegenie-jars" artifact.
 
 name: build
 on: [pull_request, push]
@@ -19,12 +17,23 @@ jobs:
         with:
           java-version: '25'
           distribution: 'microsoft'
+      - name: setup gradle
+        uses: gradle/actions/setup-gradle@v6
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
-      - name: build
-        run: ./gradlew build
+      - name: build Fabric and NeoForge
+        run: ./gradlew build --console=plain
+      - name: build Forge
+        if: hashFiles('forge/build.gradle') != ''
+        run: ./gradlew -p forge build --console=plain
+      - name: collect the jars
+        run: |
+          mkdir -p jars
+          cp fabric/build/libs/*.jar neoforge/build/libs/*.jar jars/ 2>/dev/null || true
+          cp forge/build/libs/*.jar jars/ 2>/dev/null || true
+          ls -la jars
       - name: capture build artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: codegenie-jar
-          path: build/libs/
+          name: codegenie-jars
+          path: jars/

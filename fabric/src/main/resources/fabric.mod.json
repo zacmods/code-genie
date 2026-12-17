@@ -1,0 +1,33 @@
+{
+	"schemaVersion": 1,
+	"id": "${mod_id}",
+	"version": "${version}",
+	"name": "${mod_name}",
+	"description": "${description}",
+	"authors": [
+		"${mod_author}"
+	],
+	"license": "${license}",
+	"icon": "assets/codegenie/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.zacmods.codegenie.fabric.CodeGenieFabric"
+		],
+		"client": [
+			"com.zacmods.codegenie.fabric.CodeGenieFabricClient"
+		]
+	},
+	"mixins": [
+		{
+			"config": "codegenie.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=${fabric_loader_version}",
+		"minecraft": "~${minecraft_version}",
+		"java": ">=${java_version}",
+		"fabric-api": "*"
+	}
+}
