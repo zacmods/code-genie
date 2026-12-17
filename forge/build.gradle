@@ -1,0 +1,95 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '[7.0.23,8)'
+}
+
+// Share version numbers and mod details with the Fabric and NeoForge builds.
+def props = new Properties()
+file('../gradle.properties').withInputStream { props.load(it) }
+props.each { key, value -> ext.set(key as String, value) }
+
+version = props.version
+group = props.group
+base.archivesName = "${props.mod_id}-forge"
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(props.java_version as int)
+    withSourcesJar()
+}
+
+// The shared code and assets live in ../common.
+sourceSets.main {
+    java.srcDir '../common/src/main/java'
+    resources.srcDir '../common/src/main/resources'
+}
+
+minecraft {
+    runs {
+        configureEach {
+            workingDir = layout.projectDirectory.dir('run')
+            // In production Mixin finds the config through the jar manifest (below); dev runs need it here.
+            args "--mixin.config=${props.mod_id}.forge.mixins.json"
+        }
+        register('client')
+        register('server') {
+            args '--nogui'
+        }
+    }
+}
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+}
+
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${props.minecraft_version}-${props.forge_version}")
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = props.java_version as int
+}
+
+processResources {
+    var expandProps = [
+            'version'                    : version,
+            'mod_name'                   : props.mod_name,
+            'mod_author'                 : props.mod_author,
+            'mod_id'                     : props.mod_id,
+            'license'                    : props.license,
+            'description'                : props.description,
+            'minecraft_version_range'    : props.minecraft_version_range,
+            'forge_loader_version_range' : props.forge_loader_version_range,
+            'forge_version'              : props.forge_version
+    ]
+    inputs.properties(expandProps)
+    filesMatching('META-INF/mods.toml') {
+        expand expandProps
+    }
+    // Fabric's and NeoForge's mod files aren't needed in the Forge jar.
+    exclude 'fabric.mod.json', 'META-INF/neoforge.mods.toml'
+}
+
+tasks.withType(Jar).configureEach {
+    from(file('../LICENSE')) {
+        rename { "${it}_${props.mod_id}" }
+    }
+}
+
+jar {
+    manifest {
+        attributes([
+                'MixinConfigs'          : "${props.mod_id}.forge.mixins.json",
+                'Specification-Title'   : props.mod_name,
+                'Specification-Vendor'  : props.mod_author,
+                'Specification-Version' : version,
+                'Implementation-Title'  : 'forge',
+                'Implementation-Version': version,
+                'Implementation-Vendor' : props.mod_author,
+                'Built-On-Minecraft'    : props.minecraft_version
+        ])
+    }
+}

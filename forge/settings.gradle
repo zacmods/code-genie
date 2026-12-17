@@ -1,0 +1,6 @@
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+// Forge builds on its own (./gradlew -p forge build) and compiles the shared code from ../common.
+rootProject.name = 'codegenie-forge'
