@@ -1,4 +1,4 @@
-# Code Genie (Fabric, Minecraft 26.4)
+# Code Genie (Fabric, NeoForge and Forge, Minecraft 26.4)
 
 A retro cheat cartridge for Minecraft. Press **G** (or use `/genie` and `/cheat`), punch in a famous old cheat code, and get a Minecraft version of what it did in the original game. `/genie list` shows the full codebook in game.
 
@@ -7,18 +7,27 @@ A retro cheat cartridge for Minecraft. Press **G** (or use `/genie` and `/cheat`
 You need **JDK 25** (Minecraft 26.x requires Java 25).
 
 ```sh
-./gradlew build
+./gradlew build            # Fabric and NeoForge
+./gradlew -p forge build   # Forge (it has its own build in the forge folder)
 ```
 
-The mod jar is `build/libs/codegenie-1.0.0+26.4.jar`. Upload that one, not the `-sources` jar.
+The mod jars are:
 
-**No local Java?** Push this folder to a GitHub repository. The included workflow (`.github/workflows/build.yml`) builds on every push. Download the jar from the run's **codegenie-jar** artifact.
+| Loader | Jar |
+|---|---|
+| Fabric | `fabric/build/libs/codegenie-fabric-1.0.0+26.4.jar` |
+| NeoForge | `neoforge/build/libs/codegenie-neoforge-1.0.0+26.4.jar` |
+| Forge | `forge/build/libs/codegenie-forge-1.0.0+26.4.jar` |
 
-**Test it in game:** `./gradlew runClient` starts a dev client with the mod loaded.
+Upload those, not the `-sources` jars.
+
+**No local Java?** Push this folder to a GitHub repository. The included workflow (`.github/workflows/build.yml`) builds on every push. Download all three jars from the run's **codegenie-jars** artifact.
+
+**Test it in game:** `./gradlew :fabric:runClient`, `./gradlew :neoforge:runClient` or `./gradlew -p forge runClient` starts a dev client with the mod loaded.
 
 ## Download
 
-Code Genie is published on CurseForge by **ZacMods**. It needs [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) and is required on the server, optional on the client. The project logo is `logo-512.png`.
+Code Genie is published on CurseForge by **ZacMods**, for Fabric, NeoForge and Forge. The Fabric version needs [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api); the NeoForge and Forge versions need nothing else. It's required on the server and optional on the client. The project logo is `logo-512.png`.
 
 ## License
 
@@ -28,8 +37,10 @@ MIT. See `LICENSE`.
 
 ## Layout
 
+Almost everything is shared. Each loader folder only connects the shared code to that loader's events, networking and key bindings.
+
 ```
-src/main/java/com/zacmods/codegenie/
+common/src/main/java/com/zacmods/codegenie/      shared by all three loaders
   core/GenieCode.java     NES cartridge-code alphabet + real decoder (pure Java)
   core/Cheat.java         the codebook (Cartridge + Classic sections)
   core/CodeMatcher.java   turns typed input into cheats / glitches / errors
@@ -38,12 +49,15 @@ src/main/java/com/zacmods/codegenie/
   GenieCommand.java       /genie and /codegenie
   GenieConfig.java        config/codegenie.json
   Mc.java                 small helpers over vanilla APIs
+  Platform.java           the few things each loader provides (config folder, permissions, networking)
   DkModePayload.java      server-to-client packet that switches DK Mode
-src/client/java/com/zacmods/codegenie/client/
-  CodeGenieClient.java    G keybind
-  GenieScreen.java        code-entry screen (sends /genie ... or /genie cheat ...)
-  BigHeads.java           DK Mode head scaling
-  mixin/                  hooks into model posing for DK Mode
+  client/CodeGenieClient.java   G keybind
+  client/GenieScreen.java       code-entry screen (sends /genie ... or /genie cheat ...)
+  client/BigHeads.java          DK Mode head scaling
+  client/mixin/                 hooks into model posing for DK Mode
+fabric/     Fabric entry points and fabric.mod.json
+neoforge/   NeoForge entry points and neoforge.mods.toml
+forge/      Forge entry points, mods.toml and its own Gradle build
 ```
 
 ### Adding a code
@@ -65,7 +79,7 @@ Everything uses vanilla registry ids. Anything more unusual gets a `case` in `Ch
 
 ### Porting to another Minecraft version
 
-Bump `minecraft_version`, `loader_version`, `loom_version` and `fabric_api_version` in `gradle.properties` (current values are on https://fabricmc.net/develop). Effects, sounds and items are looked up by registry id strings (e.g. `"jump_boost"`), so most of `CheatEngine` stays the same between versions. The client screen uses the 26.x GUI API (`GuiGraphicsExtractor`, `extractRenderState`), so it would need small changes for 1.21.x.
+Bump the versions in the top-level `gradle.properties`: `minecraft_version`, `minecraft_version_range`, `neo_form_version`, `fabric_version`, `fabric_loader_version`, `neoforge_version` and `forge_version` (current values are on https://fabricmc.net/develop, https://projects.neoforged.net/neoforged/neoforge and https://files.minecraftforge.net). The Forge build reads the same file. Effects, sounds and items are looked up by registry id strings (e.g. `"jump_boost"`), so most of `CheatEngine` stays the same between versions. The client screen uses the 26.x GUI API (`GuiGraphicsExtractor`, `extractRenderState`), so it would need small changes for 1.21.x.
 
 ## Minecraft versions
 
@@ -76,6 +90,6 @@ Each jar works with one Minecraft version (and that version's hotfixes, like 26.
 | 26.4 | `main` | `+26.4.jar` |
 | 26.3 | `26.3` | `+26.3.jar` |
 
-To build the 26.3 version, run the build on the `26.3` branch (Actions tab → pick the branch), or check it out and run `./gradlew build`.
+The 26.3 branch builds the Fabric version only. To build it, run the build on the `26.3` branch (Actions tab → pick the branch), or check it out and run `./gradlew build`.
 
-When the next Minecraft version comes out, first copy `main` to a branch named after the current version (for example `26.4`), then update `main` to the new version. Players on older versions can keep using the older files on CurseForge/Modrinth.
+When the next Minecraft version comes out, first copy `main` to a branch named after the current version (for example `26.4`), then update `main` to the new version. Players on older versions can keep using the older files on CurseForge.

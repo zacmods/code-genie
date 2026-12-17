@@ -81,13 +81,16 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: '1'
           DISPLAY: ':99'
           LOADER: ${{ matrix.loader }}
+          __GLX_VENDOR_LIBRARY_NAME: mesa
         run: |
           chmod +x gradlew
           if [ "$LOADER" = forge ]; then G="./gradlew -p forge"; T=""; else G="./gradlew"; T=":$LOADER:"; fi
           $G ${T}classes --console=plain -q
           mkdir -p $LOADER/run
-          printf "onboardAccessibility:false\nnarrator:0\nsoundCategory_master:0.0\npreferredGraphicsBackend:opengl\npauseOnLostFocus:false\ntutorialStep:none\n" > $LOADER/run/options.txt
-          Xvfb :99 -screen 0 1280x720x24 > xvfb.log 2>&1 &
+          # Fabric's dev setup can use the software Vulkan driver; NeoForge's and Forge's skip it, so they use OpenGL.
+          BACKEND='"default"'; [ "$LOADER" = fabric ] || BACKEND='"opengl"'
+          printf "onboardAccessibility:false\nnarrator:0\nsoundCategory_master:0.0\npreferredGraphicsBackend:%s\npauseOnLostFocus:false\ntutorialStep:none\n" "$BACKEND" > $LOADER/run/options.txt
+          Xvfb :99 -screen 0 1280x720x24 +extension GLX +render -noreset > xvfb.log 2>&1 &
           sleep 2
           (timeout -k 30 1200 $G ${T}runClient --console=plain > client.log 2>&1; echo "BOOT-TEST EXIT $?" >> client.log) &
           # Resource loading builds every entity renderer, so client mixins on renderers apply here.
@@ -104,7 +107,8 @@ jobs:
           grep -E '/(ERROR|WARN)\]|Exception|Caused by|Mixin' client.log | head -80 || true
           echo "---- graphics ----"
           grep -iE 'backend|graphics|GLX|options' client.log | grep -v '^\s*at ' | head -20 || true
-          head -c 400 $LOADER/run/options.txt || true; echo
+          grep -a preferredGraphicsBackend $LOADER/run/options.txt || true
+          glxinfo -display :99 2>/dev/null | grep -E 'OpenGL (renderer|version)' || true
           echo "---- checks ----"
           grep -qE 'Created: .*textures/atlas' client.log || { echo "Client never finished loading resources"; tail -80 client.log; exit 1; }
           grep -q 'Code Genie plugged in' client.log || { echo "Code Genie didn't start"; exit 1; }
