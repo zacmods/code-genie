@@ -33,13 +33,16 @@ jobs:
           cp forge/build/libs/*.jar jars/ 2>/dev/null || true
           ls -la jars
       - name: check the jars
+        env:
+          # Set in the repo settings, under Secrets and variables > Actions. Skipped when not set.
+          PRIVATE_NAME: ${{ secrets.PRIVATE_NAME }}
         run: |
           for j in jars/*.jar; do
             case "$j" in *-sources.jar) continue;; esac
             echo "== $j"
             unzip -l "$j" | awk 'NR>3 {print $4}' | grep -v '^$' | sort
             unzip -p "$j" META-INF/MANIFEST.MF | grep -E 'MixinConfigs|Implementation-Version' || true
-            if unzip -p "$j" | grep -aqiE 'private-name|yourname|modrinth'; then echo "Found a name or placeholder that shouldn't be there"; exit 1; fi
+            if unzip -p "$j" | grep -aqiE 'yourname|modrinth' || { [ -n "$PRIVATE_NAME" ] && unzip -p "$j" | grep -aqiF -- "$PRIVATE_NAME"; }; then echo "Found a name or placeholder that shouldn't be there"; exit 1; fi
           done
       - name: capture build artifacts
         uses: actions/upload-artifact@v7
