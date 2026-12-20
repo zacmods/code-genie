@@ -61,9 +61,6 @@ jobs:
 
   client:
     runs-on: ubuntu-latest
-    # GitHub's virtual display can't open a NeoForge or Forge game window yet (vanilla's graphics
-    # set-up fails there before any mod code runs), so only the Fabric client test can block.
-    continue-on-error: ${{ matrix.loader != 'fabric' }}
     strategy:
       fail-fast: false
       matrix:
@@ -85,6 +82,9 @@ jobs:
           DISPLAY: ':99'
           LOADER: ${{ matrix.loader }}
           __GLX_VENDOR_LIBRARY_NAME: mesa
+          # GitHub's machines have no graphics card. NeoForge and Forge can't open an OpenGL window there, so let the
+          # game use software (CPU) Vulkan, as NeoForge's own client test does.
+          JAVA_TOOL_OPTIONS: ${{ matrix.loader != 'fabric' && '-Drenderpearl.vulkan.allowcpudevice=true' || '' }}
         run: |
           chmod +x gradlew
           if [ "$LOADER" = forge ]; then G="./gradlew -p forge"; T=""; else G="./gradlew"; T=":$LOADER:"; fi
@@ -96,13 +96,12 @@ jobs:
           (timeout -k 30 1200 $G ${T}runClient --console=plain > client.log 2>&1; echo "BOOT-TEST EXIT $?" >> client.log) &
           # Resource loading builds every entity renderer, so client mixins on renderers apply here.
           for i in $(seq 1 540); do
-            grep -qE 'Created: .*textures/atlas|BOOT-TEST EXIT|Failed to create backend OpenGL' client.log && break
+            grep -qE 'Created: .*textures/atlas|BOOT-TEST EXIT' client.log && break
             sleep 2
           done
           # Give the title screen time to finish loading (or to crash).
-          for i in $(seq 1 45); do grep -qE 'BOOT-TEST EXIT|Failed to create backend OpenGL' client.log && break; sleep 2; done
+          for i in $(seq 1 45); do grep -q 'BOOT-TEST EXIT' client.log && break; sleep 2; done
           ALIVE=1; grep -q 'BOOT-TEST EXIT' client.log && ALIVE=0
-          NOGFX=0; grep -q 'Failed to create backend OpenGL' client.log && NOGFX=1
           pkill -f java || true
           sleep 3
           echo "---- errors and warnings ----"
@@ -110,7 +109,6 @@ jobs:
           echo "---- graphics ----"
           grep -iE 'backend|graphics|GLX|options' client.log | grep -v '^\s*at ' | head -20 || true
           echo "---- checks ----"
-          [ "$NOGFX" = 0 ] || { echo "No game window possible on this machine for $LOADER, so the client couldn't be checked here"; exit 1; }
           grep -qE 'Created: .*textures/atlas' client.log || { echo "Client never finished loading resources"; tail -80 client.log; exit 1; }
           grep -q 'Code Genie plugged in' client.log || { echo "Code Genie didn't start"; exit 1; }
           grep -q 'DK Mode hooks ready' client.log || { echo "DK Mode hooks missing (or never checked)"; grep 'DK Mode hooks' client.log; exit 1; }
