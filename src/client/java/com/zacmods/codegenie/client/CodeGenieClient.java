@@ -16,7 +16,7 @@ import com.zacmods.codegenie.HelloPayload;
 
 public final class CodeGenieClient implements ClientModInitializer {
 	public static final KeyMapping OPEN_GENIE = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-			"key.codegenie.open", InputConstants.Type.KEYBOARD, GLFW.GLFW_KEY_G, KeyMapping.Category.MISC));
+			"key.codegenie.open", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, KeyMapping.Category.MISC));
 
 	@Override
 	public void onInitializeClient() {
