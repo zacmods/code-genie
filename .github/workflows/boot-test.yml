@@ -44,6 +44,11 @@ jobs:
           if grep -qE 'InvalidInjectionException|InvalidMixinException|MixinApplyError|MixinTransformerError|Mixin apply.*failed|Minecraft Crash Report' server.log; then echo "Mixin error or crash"; exit 1; fi
           if grep -E '/(ERROR|WARN)\]' server.log | grep -F "$MOD_ID" | grep -qiE "fail|couldn|error|invalid|unknown|missing"; then echo "The game reported a problem with ${MOD_ID}'s data"; exit 1; fi
           echo "Server started cleanly with $MOD_ID"
+      - name: show server log (temporary diagnostic)
+        if: failure()
+        run: |
+          grep -E '/(ERROR|WARN)\]|Exception|Caused by|Mixin|Done \(|at com.zacmods|codegenie' server.log | grep -v 'Node' | head -25 | cut -c1-400 | sed 's/^/::error::/'
+          tail -15 server.log | cut -c1-400 | sed 's/^/::error::TAIL /'
 
   client:
     runs-on: ubuntu-latest
