@@ -48,7 +48,7 @@ public final class ClientHints {
 		Component body = Component.literal("Press ")
 				.append(Component.keybind("key.codegenie.open").withStyle(ChatFormatting.YELLOW))
 				.append(Component.literal(" to enter cheat codes"));
-		client.gui.toastManager().addToast(new SystemToast(SystemToast.SystemToastId.NARRATOR_TOGGLE, title, body));
+		client.getToastManager().addToast(new SystemToast(SystemToast.SystemToastId.NARRATOR_TOGGLE, title, body));
 	}
 
 	/** Called when the code screen opens: they've found it, so stop showing the toast. */

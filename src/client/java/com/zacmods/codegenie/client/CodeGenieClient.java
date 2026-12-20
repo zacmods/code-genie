@@ -1,7 +1,7 @@
 package com.zacmods.codegenie.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import org.lwjgl.sdl.SDLScancode;
+import org.lwjgl.glfw.GLFW;
 
 import net.minecraft.client.KeyMapping;
 
@@ -16,14 +16,14 @@ import com.zacmods.codegenie.HelloPayload;
 
 public final class CodeGenieClient implements ClientModInitializer {
 	public static final KeyMapping OPEN_GENIE = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-			"key.codegenie.open", InputConstants.Type.KEYBOARD, SDLScancode.SDL_SCANCODE_G, KeyMapping.Category.MISC));
+			"key.codegenie.open", InputConstants.Type.KEYBOARD, GLFW.GLFW_KEY_G, KeyMapping.Category.MISC));
 
 	@Override
 	public void onInitializeClient() {
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			while (OPEN_GENIE.consumeClick()) {
 				if (client.player != null && client.getConnection() != null) {
-					client.gui.setScreen(new GenieScreen());
+					client.setScreen(new GenieScreen());
 				}
 			}
 		});
