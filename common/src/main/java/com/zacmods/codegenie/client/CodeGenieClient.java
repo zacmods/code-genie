@@ -49,7 +49,7 @@ public final class CodeGenieClient {
 
 		while (openGenieKey().consumeClick()) {
 			if (client.player != null && client.getConnection() != null) {
-				client.gui.setScreen(new GenieScreen());
+				client.setScreen(new GenieScreen());
 			}
 		}
 	}
