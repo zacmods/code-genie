@@ -1,4 +1,4 @@
-# Code Genie (Fabric, NeoForge and Forge, Minecraft 26.3)
+# Code Genie (Fabric, NeoForge and Forge, Minecraft 26.2)
 
 A retro cheat cartridge for Minecraft. Press **G** (or use `/genie` and `/cheat`), punch in a famous old cheat code, and get a Minecraft version of what it did in the original game. `/genie list` shows the full codebook in game.
 
@@ -15,9 +15,9 @@ The mod jars are:
 
 | Loader | Jar |
 |---|---|
-| Fabric | `fabric/build/libs/codegenie-fabric-1.0.0+26.3.jar` |
-| NeoForge | `neoforge/build/libs/codegenie-neoforge-1.0.0+26.3.jar` |
-| Forge | `forge/build/libs/codegenie-forge-1.0.0+26.3.jar` |
+| Fabric | `fabric/build/libs/codegenie-fabric-1.0.0+26.2.jar` |
+| NeoForge | `neoforge/build/libs/codegenie-neoforge-1.0.0+26.2.jar` |
+| Forge | `forge/build/libs/codegenie-forge-1.0.0+26.2.jar` |
 
 Upload those, not the `-sources` jars.
 
