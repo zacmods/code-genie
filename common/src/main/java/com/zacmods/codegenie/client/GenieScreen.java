@@ -354,8 +354,8 @@ public final class GenieScreen extends Screen {
 	// ------------------------------------------------------------------ drawing
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics) {
-		super.extractBackground(graphics);
+	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+		super.extractBackground(graphics, mouseX, mouseY, a);
 
 		int right = this.left + PANEL_W;
 		int bottom = this.top + PANEL_H;
@@ -386,8 +386,8 @@ public final class GenieScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics) {
-		super.extractRenderState(graphics);
+	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+		super.extractRenderState(graphics, mouseX, mouseY, delta);
 
 		// Rainbow title.
 		String title = "CODE GENIE";

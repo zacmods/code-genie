@@ -1,4 +1,4 @@
-# Code Genie (Fabric, NeoForge and Forge, Minecraft 26.4)
+# Code Genie (Fabric, NeoForge and Forge, Minecraft 26.3)
 
 A retro cheat cartridge for Minecraft. Press **G** (or use `/genie` and `/cheat`), punch in a famous old cheat code, and get a Minecraft version of what it did in the original game. `/genie list` shows the full codebook in game.
 
@@ -15,9 +15,9 @@ The mod jars are:
 
 | Loader | Jar |
 |---|---|
-| Fabric | `fabric/build/libs/codegenie-fabric-1.0.0+26.4.jar` |
-| NeoForge | `neoforge/build/libs/codegenie-neoforge-1.0.0+26.4.jar` |
-| Forge | `forge/build/libs/codegenie-forge-1.0.0+26.4.jar` |
+| Fabric | `fabric/build/libs/codegenie-fabric-1.0.0+26.3.jar` |
+| NeoForge | `neoforge/build/libs/codegenie-neoforge-1.0.0+26.3.jar` |
+| Forge | `forge/build/libs/codegenie-forge-1.0.0+26.3.jar` |
 
 Upload those, not the `-sources` jars.
 
@@ -79,17 +79,21 @@ Everything uses vanilla registry ids. Anything more unusual gets a `case` in `Ch
 
 ### Porting to another Minecraft version
 
-Bump the versions in the top-level `gradle.properties`: `minecraft_version`, `minecraft_version_range`, `neo_form_version`, `fabric_version`, `fabric_loader_version`, `neoforge_version` and `forge_version` (current values are on https://fabricmc.net/develop, https://projects.neoforged.net/neoforged/neoforge and https://files.minecraftforge.net). The Forge build reads the same file. Effects, sounds and items are looked up by registry id strings (e.g. `"jump_boost"`), so most of `CheatEngine` stays the same between versions. The client screen uses the 26.x GUI API (`GuiGraphicsExtractor`, `extractRenderState`), so it would need small changes for 1.21.x.
+Bump the versions in the top-level `gradle.properties`: `minecraft_version`, `minecraft_version_range`, `neo_form_version`, `fabric_version`, `fabric_loader_version`, `neoforge_version` and `forge_version` (current values are on https://fabricmc.net/develop, https://projects.neoforged.net/neoforged/neoforge and https://files.minecraftforge.net). The Forge build reads the same file. Also set the resource pack format in `forge/src/main/resources/pack.mcmeta` to the new version's (Forge's MDK for that version has it). Effects, sounds and items are looked up by registry id strings (e.g. `"jump_boost"`), so most of `CheatEngine` stays the same between versions. The client screen uses the 26.x GUI API (`GuiGraphicsExtractor`, `extractRenderState`), so it would need small changes for 1.21.x.
 
 ## Minecraft versions
 
-Each jar works with one Minecraft version (and that version's hotfixes, like 26.4.1). The jar name ends in the version it's for.
+Each jar works with one Minecraft version (and that version's hotfixes). The jar name ends in the version it's for.
 
-| Minecraft | Branch | Jar name ends in |
-|---|---|---|
-| 26.4 | `main` | `+26.4.jar` |
-| 26.3 | `26.3` | `+26.3.jar` |
+| Minecraft | Fabric only | Fabric, NeoForge and Forge | Jar name ends in |
+|---|---|---|---|
+| 26.4 | `main` | `multiloader` | `+26.4.jar` |
+| 26.3 | `26.3` | `multiloader-26.3` | `+26.3.jar` |
+| 26.2 | `26.2` | `multiloader-26.2` | `+26.2.jar` |
+| 26.1 | `26.1` | `multiloader-26.1` | `+26.1.jar` |
 
-The 26.3 branch builds the Fabric version only. To build it, run the build on the `26.3` branch (Actions tab → pick the branch), or check it out and run `./gradlew build`.
+To build an older version, run the build on its branch (Actions tab → pick the branch), or check it out and run the build commands above.
+
+On 26.1, the NeoForge and Forge jars need Minecraft 26.1.2 (the last 26.1 hotfix), because NeoForge and Forge each make a separate release for every hotfix. The Fabric jar works on 26.1, 26.1.1 and 26.1.2.
 
 When the next Minecraft version comes out, first copy `main` to a branch named after the current version (for example `26.4`), then update `main` to the new version. Players on older versions can keep using the older files on CurseForge.

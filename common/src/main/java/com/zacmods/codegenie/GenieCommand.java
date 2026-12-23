@@ -1,8 +1,8 @@
 package com.zacmods.codegenie;
 
 import com.mojang.brigadier.CommandDispatcher;
-import net.minecraft.commands.arguments.IntegerArgument;
-import net.minecraft.commands.arguments.StringArgument;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -38,7 +38,7 @@ public final class GenieCommand {
 		dispatcher.register(build("codegenie"));
 		dispatcher.register(Commands.literal("cheat")
 				.executes(GenieCommand::help)
-				.then(Commands.argument("phrase", StringArgument.greedyString()).executes(ctx -> enter(ctx, "phrase", true))));
+				.then(Commands.argument("phrase", StringArgumentType.greedyString()).executes(ctx -> enter(ctx, "phrase", true))));
 	}
 
 	private static LiteralArgumentBuilder<CommandSourceStack> build(String name) {
@@ -46,15 +46,15 @@ public final class GenieCommand {
 				.executes(GenieCommand::help)
 				.then(Commands.literal("list").executes(GenieCommand::listHelp)
 						.then(Commands.literal("cartridge").executes(ctx -> list(ctx, Cheat.Section.CARTRIDGE, 1))
-								.then(Commands.argument("page", IntegerArgument.integer(1))
-										.executes(ctx -> list(ctx, Cheat.Section.CARTRIDGE, IntegerArgument.getInteger(ctx, "page")))))
+								.then(Commands.argument("page", IntegerArgumentType.integer(1))
+										.executes(ctx -> list(ctx, Cheat.Section.CARTRIDGE, IntegerArgumentType.getInteger(ctx, "page")))))
 						.then(Commands.literal("classic").executes(ctx -> list(ctx, Cheat.Section.CLASSIC, 1))
-								.then(Commands.argument("page", IntegerArgument.integer(1))
-										.executes(ctx -> list(ctx, Cheat.Section.CLASSIC, IntegerArgument.getInteger(ctx, "page"))))))
+								.then(Commands.argument("page", IntegerArgumentType.integer(1))
+										.executes(ctx -> list(ctx, Cheat.Section.CLASSIC, IntegerArgumentType.getInteger(ctx, "page"))))))
 				.then(Commands.literal("active").executes(GenieCommand::active))
 				.then(Commands.literal("off").executes(GenieCommand::off))
-				.then(Commands.literal("cheat").then(Commands.argument("phrase", StringArgument.greedyString()).executes(ctx -> enter(ctx, "phrase", true))))
-				.then(Commands.argument("codes", StringArgument.greedyString()).executes(ctx -> enter(ctx, "codes", false)));
+				.then(Commands.literal("cheat").then(Commands.argument("phrase", StringArgumentType.greedyString()).executes(ctx -> enter(ctx, "phrase", true))))
+				.then(Commands.argument("codes", StringArgumentType.greedyString()).executes(ctx -> enter(ctx, "codes", false)));
 	}
 
 
@@ -68,7 +68,7 @@ public final class GenieCommand {
 			return 0;
 		}
 
-		String input = StringArgument.getString(ctx, argument);
+		String input = StringArgumentType.getString(ctx, argument);
 		CodeMatcher.Result result = classicField ? CodeMatcher.matchClassic(input) : CodeMatcher.match(input);
 
 		if (result.tooMany()) {
