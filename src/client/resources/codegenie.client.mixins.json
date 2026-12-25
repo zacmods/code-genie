@@ -3,8 +3,8 @@
 	"package": "com.zacmods.codegenie.client.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
-		"EntityModelMixin",
-		"HumanoidModelMixin"
+		"HumanoidModelMixin",
+		"ModelMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0
