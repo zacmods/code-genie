@@ -12,6 +12,9 @@ on:
 
 env:
   MOD_ID: codegenie
+  # Makes the game stop if one of our mixins finds nothing to attach to. Without it, optional hooks (require = 0)
+  # that miss are skipped silently.
+  JAVA_TOOL_OPTIONS: -Dmixin.debug.countInjections=true
 
 jobs:
   server:
