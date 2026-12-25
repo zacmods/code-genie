@@ -67,6 +67,7 @@ public final class CodeGenieClient {
 		}
 	}
 
+	/** Whether our mixin was loaded into this class. (That it attached to the right spot is checked by the boot test.) */
 	private static boolean hasHook(Class<?> type) {
 		for (Method method : type.getDeclaredMethods()) {
 			if (method.getName().contains("codegenie$bigHead")) {
