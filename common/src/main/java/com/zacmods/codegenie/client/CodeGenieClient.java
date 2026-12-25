@@ -3,12 +3,8 @@ package com.zacmods.codegenie.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import org.lwjgl.sdl.SDLScancode;
 
-import java.lang.reflect.Method;
-
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 
 import com.zacmods.codegenie.CodeGenie;
@@ -54,27 +50,17 @@ public final class CodeGenieClient {
 		}
 	}
 
-	/** Logs whether the DK Mode hooks made it into the game (a mod loader can skip them without crashing). */
+	/** Tries DK Mode on two bare models and logs whether it works (a mod loader can skip our hooks without crashing). */
 	private static void checkHooks() {
 		boolean parts = ModelPartAccessor.class.isAssignableFrom(ModelPart.class);
-		boolean humanoid = hasHook(HumanoidModel.class);
-		boolean entity = hasHook(EntityModel.class);
+		boolean humanoids = parts && BigHeads.worksOnHumanoids();
+		boolean creatures = parts && BigHeads.worksOnCreatures();
 
-		if (parts && humanoid) {
-			CodeGenie.LOGGER.info("DK Mode hooks ready (humanoids: {}, other creatures: {})", humanoid, entity);
+		if (humanoids && creatures) {
+			CodeGenie.LOGGER.info("DK Mode hooks ready (humanoids and other creatures)");
 		} else {
-			CodeGenie.LOGGER.warn("DK Mode hooks missing (model parts: {}, humanoids: {}, other creatures: {})", parts, humanoid, entity);
+			CodeGenie.LOGGER.warn("DK Mode hooks missing (model parts: {}, humanoids: {}, other creatures: {})", parts, humanoids, creatures);
 		}
-	}
-
-	private static boolean hasHook(Class<?> type) {
-		for (Method method : type.getDeclaredMethods()) {
-			if (method.getName().contains("codegenie$bigHead")) {
-				return true;
-			}
-		}
-
-		return false;
 	}
 
 	public static void onDisconnect() {
