@@ -47,6 +47,17 @@ jobs:
             unzip -p "$j" META-INF/MANIFEST.MF | grep -E 'MixinConfigs|Implementation-Version' || true
             if unzip -p "$j" | grep -aqiE 'yourname|modrinth' || { [ -n "$PRIVATE_NAME" ] && unzip -p "$j" | grep -aqiF -- "$PRIVATE_NAME"; }; then echo "Found a name or placeholder that shouldn't be there"; exit 1; fi
           done
+      - name: check that the Fabric jar was remapped
+        run: |
+          # Before 26.1, released Fabric jars use intermediary names (class_1234). A mixin that kept its readable
+          # names would silently do nothing in the real game, and the boot test can't see that (it runs unremapped).
+          j=$(ls jars/codegenie-fabric-*.jar | grep -v sources)
+          for c in $(unzip -Z1 "$j" 'com/zacmods/codegenie/client/mixin/*.class'); do
+            unzip -p "$j" "$c" > mixin.class
+            echo "$c: $(grep -aoE 'class_[0-9]+|method_[0-9]+' mixin.class | sort -u | tr '\n' ' ')"
+            grep -aq 'class_[0-9]' mixin.class || { echo "No intermediary names"; exit 1; }
+            if grep -aqE 'net/minecraft/(client|world)/|setupAnim|coloredCutout|addAllChildren' mixin.class; then echo "Not remapped"; exit 1; fi
+          done
       - name: capture build artifacts
         uses: actions/upload-artifact@v7
         with:
