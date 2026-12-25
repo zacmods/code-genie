@@ -16,7 +16,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.fabricmc.fabric.api.permission.v1.PermissionContextOwner;
 import net.fabricmc.loader.api.FabricLoader;
 
 import com.zacmods.codegenie.CheatEngine;
@@ -24,16 +23,20 @@ import com.zacmods.codegenie.CodeGenie;
 import com.zacmods.codegenie.DkModePayload;
 import com.zacmods.codegenie.GenieCommand;
 import com.zacmods.codegenie.HelloPayload;
+import com.zacmods.codegenie.Mc;
 import com.zacmods.codegenie.Platform;
 
 public final class CodeGenieFabric implements ModInitializer, Platform {
+	/** Whether a permission mod (LuckPerms and others) brought fabric-permissions-api. */
+	private static final boolean PERMISSIONS_API = FabricLoader.getInstance().isModLoaded("fabric-permissions-api-v0");
+
 	@Override
 	public void onInitialize() {
 		Platform.set(this);
 		CodeGenie.init();
 
-		PayloadTypeRegistry.clientboundPlay().register(DkModePayload.TYPE, DkModePayload.CODEC);
-		PayloadTypeRegistry.clientboundPlay().register(HelloPayload.TYPE, HelloPayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(DkModePayload.TYPE, DkModePayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(HelloPayload.TYPE, HelloPayload.CODEC);
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> CheatEngine.onJoin(handler.player));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> CheatEngine.onLeave(handler.player));
 		ServerLifecycleEvents.SERVER_STOPPING.register(CheatEngine::onServerStopping);
@@ -56,7 +59,8 @@ public final class CodeGenieFabric implements ModInitializer, Platform {
 
 	@Override
 	public boolean hasPermission(ServerPlayer player, Identifier node, PermissionLevel fallback) {
-		return ((PermissionContextOwner) player).checkPermission(node, fallback);
+		boolean vanilla = Mc.hasLevel(player, fallback);
+		return PERMISSIONS_API ? FabricPermissions.check(player, node, vanilla) : vanilla;
 	}
 
 	@Override

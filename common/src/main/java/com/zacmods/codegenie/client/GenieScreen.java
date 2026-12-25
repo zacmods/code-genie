@@ -8,7 +8,7 @@ import java.util.Optional;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
@@ -46,9 +46,8 @@ public final class GenieScreen extends Screen {
 	};
 
 	/**
-	 * Letter, digit and space keys, read as key presses. In 26.x, typed characters
-	 * (charTyped) only arrive while a vanilla text box has turned on text input, so this
-	 * screen reads the keys directly instead.
+	 * Letter, digit and space keys. What's typed normally comes from {@link #charTyped}, so it follows the
+	 * player's keyboard layout. These are the fallback for layouts without Latin letters (Cyrillic, Greek...).
 	 */
 	private static final int[] LETTER_KEYS = {
 			InputConstants.KEY_A, InputConstants.KEY_B, InputConstants.KEY_C, InputConstants.KEY_D, InputConstants.KEY_E,
@@ -70,6 +69,8 @@ public final class GenieScreen extends Screen {
 	// The cheat field starts empty and focused every time, for quick entry.
 	private final StringBuilder cheat = new StringBuilder();
 	private boolean cheatFocus = true;
+	/** The letter, digit or space key pressed last (see {@link #charForKey}), or 0. */
+	private char lastKey = 0;
 
 	private int left;
 	private int top;
@@ -269,15 +270,10 @@ public final class GenieScreen extends Screen {
 			return true;
 		}
 
-		char typed = charForKey(key);
+		this.lastKey = charForKey(key);
 
-		if (typed != 0) {
-			if (this.cheatFocus) {
-				typeCheat(String.valueOf(typed));
-			} else if (GenieCode.isGenieLetter(typed)) {
-				typeGenie(typed);
-			}
-
+		if (this.lastKey != 0) {
+			// charTyped comes next with the character itself. Stop here so space doesn't press a focused button.
 			return true;
 		}
 
@@ -324,38 +320,37 @@ public final class GenieScreen extends Screen {
 		return key == InputConstants.KEY_SPACE ? ' ' : 0;
 	}
 
-	/**
-	 * Letters, digits and spaces already came in through {@link #keyPressed}; swallow them here
-	 * so they aren't typed twice if text input is ever on. Punctuation (only cosmetic, since
-	 * cheat matching ignores it) is still accepted here when it arrives.
-	 */
+	/** Letters, digits, spaces and (only cosmetic, since cheat matching ignores it) punctuation. */
 	@Override
 	public boolean charTyped(CharacterEvent event) {
-		String typed = event.codepointAsString();
+		String text = event.codepointAsString();
+		char typed = text.length() == 1 ? Character.toUpperCase(text.charAt(0)) : 0;
 
-		if (typed.length() != 1) {
+		if (typed <= ' ' || typed > '~') {
+			// Space, or a character that no code uses: go by the key's position on a US keyboard.
+			typed = this.lastKey;
+		}
+
+		this.lastKey = 0;
+
+		if (typed == 0) {
 			return super.charTyped(event);
 		}
 
-		char c = typed.charAt(0);
-
-		if (Character.isLetterOrDigit(c) || c == ' ') {
-			return true;
+		if (this.cheatFocus) {
+			typeCheat(String.valueOf(typed));
+		} else if (GenieCode.isGenieLetter(typed)) {
+			typeGenie(typed);
 		}
 
-		if (this.cheatFocus && c > ' ' && c != '\u00a7' && c != 127) {
-			typeCheat(typed);
-			return true;
-		}
-
-		return super.charTyped(event);
+		return true;
 	}
 
 	// ------------------------------------------------------------------ drawing
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractBackground(graphics, mouseX, mouseY, a);
+	public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float a) {
+		super.renderBackground(graphics, mouseX, mouseY, a);
 
 		int right = this.left + PANEL_W;
 		int bottom = this.top + PANEL_H;
@@ -386,8 +381,8 @@ public final class GenieScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		super.extractRenderState(graphics, mouseX, mouseY, delta);
+	public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+		super.render(graphics, mouseX, mouseY, delta);
 
 		// Rainbow title.
 		String title = "CODE GENIE";
@@ -397,7 +392,7 @@ public final class GenieScreen extends Screen {
 			String ch = String.valueOf(title.charAt(i));
 
 			if (title.charAt(i) != ' ') {
-				graphics.text(this.font, ch, x, this.top + 6, RAINBOW[i % RAINBOW.length], true);
+				graphics.drawString(this.font, ch, x, this.top + 6, RAINBOW[i % RAINBOW.length], true);
 			}
 
 			x += this.font.width(ch);
@@ -405,7 +400,7 @@ public final class GenieScreen extends Screen {
 
 		boolean blink = (System.currentTimeMillis() / 400) % 2 == 0;
 
-		graphics.text(this.font, "CARTRIDGE CODES", this.left + 8, this.top + 21, 0xFFC8A040, false);
+		graphics.drawString(this.font, "CARTRIDGE CODES", this.left + 8, this.top + 21, 0xFFC8A040, false);
 
 		for (int line = 0; line < LINES; line++) {
 			int y = lineY(line);
@@ -426,21 +421,21 @@ public final class GenieScreen extends Screen {
 					continue;
 				}
 
-				graphics.centeredText(this.font, ch, boxX(slot) + 7, y + 5, color);
+				graphics.drawCenteredString(this.font, ch, boxX(slot) + 7, y + 5, color);
 			}
 
 			Optional<GenieCode> decoded = GenieCode.parse(code);
 			String info = decoded.map(GenieCode::patchString).orElse(code.isEmpty() ? "" : code.length() < 6 ? "..." : "?");
-			graphics.text(this.font, info, boxX(MAX_LEN) + 6, y + 5, decoded.isPresent() ? 0xFF55FF55 : 0xFF777799, false);
+			graphics.drawString(this.font, info, boxX(MAX_LEN) + 6, y + 5, decoded.isPresent() ? 0xFF55FF55 : 0xFF777799, false);
 		}
 
-		graphics.text(this.font, "CLASSIC CHEAT CODES", this.left + 8, this.top + 151, 0xFFC8A040, false);
+		graphics.drawString(this.font, "CLASSIC CHEAT CODES", this.left + 8, this.top + 151, 0xFFC8A040, false);
 
 		int fy = fieldY() + 6;
 		int maxWidth = fieldRight() - fieldLeft() - 12;
 
 		if (this.cheat.isEmpty() && !this.cheatFocus) {
-			graphics.text(this.font, "IDDQD, HESOYAM, \u2191\u2191\u2193\u2193\u2190\u2192\u2190\u2192BA...", fieldLeft() + 4, fy, 0xFF555577, false);
+			graphics.drawString(this.font, "IDDQD, HESOYAM, \u2191\u2191\u2193\u2193\u2190\u2192\u2190\u2192BA...", fieldLeft() + 4, fy, 0xFF555577, false);
 		} else {
 			// Show the end of the text if it's wider than the field.
 			String shown = this.cheat.toString();
@@ -449,14 +444,14 @@ public final class GenieScreen extends Screen {
 				shown = shown.substring(1);
 			}
 
-			graphics.text(this.font, shown, fieldLeft() + 4, fy, 0xFFFFFFFF, false);
+			graphics.drawString(this.font, shown, fieldLeft() + 4, fy, 0xFFFFFFFF, false);
 
 			if (this.cheatFocus && blink) {
-				graphics.text(this.font, "_", fieldLeft() + 4 + this.font.width(shown), fy, 0xFFFFFFFF, false);
+				graphics.drawString(this.font, "_", fieldLeft() + 4 + this.font.width(shown), fy, 0xFFFFFFFF, false);
 			}
 		}
 
-		graphics.centeredText(this.font, "Tab = switch field \u2022 Enter = START \u2022 /genie list",
+		graphics.drawCenteredString(this.font, "Tab = switch field \u2022 Enter = START \u2022 /genie list",
 				this.width / 2, this.top + 219, 0xFF9999BB);
 	}
 

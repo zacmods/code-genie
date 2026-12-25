@@ -48,7 +48,7 @@ public final class Mc {
 	}
 
 	public static void banner(ServerPlayer player, String message, ChatFormatting color) {
-		player.sendOverlayMessage(Component.literal(message).withStyle(color));
+		player.displayClientMessage(Component.literal(message).withStyle(color), true);
 	}
 
 	/** Vanilla's own check: is this player at least a moderator / gamemaster / admin / owner? */

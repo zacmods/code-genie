@@ -25,7 +25,10 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '25'
+          # Gradle and the mod loaders' build plugins run on 25; the mod itself is compiled and run with 21.
+          java-version: |
+            21
+            25
       - uses: gradle/actions/setup-gradle@v6
       - name: Boot a dedicated server
         env:
@@ -70,21 +73,21 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '25'
+          # Gradle and the mod loaders' build plugins run on 25; the mod itself is compiled and run with 21.
+          java-version: |
+            21
+            25
       - uses: gradle/actions/setup-gradle@v6
       - name: Install a virtual display
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri mesa-vulkan-drivers > /dev/null
+          sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri > /dev/null
       - name: Boot a client to the title screen
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
           DISPLAY: ':99'
           LOADER: ${{ matrix.loader }}
           __GLX_VENDOR_LIBRARY_NAME: mesa
-          # GitHub's machines have no graphics card. NeoForge and Forge can't open an OpenGL window there, so let the
-          # game use software (CPU) Vulkan, as NeoForge's own client test does.
-          JAVA_TOOL_OPTIONS: ${{ matrix.loader != 'fabric' && '-Drenderpearl.vulkan.allowcpudevice=true' || '' }}
         run: |
           chmod +x gradlew
           if [ "$LOADER" = forge ]; then G="./gradlew -p forge"; T=""; else G="./gradlew"; T=":$LOADER:"; fi
@@ -108,6 +111,7 @@ jobs:
           grep -E '/(ERROR|WARN)\]|Exception|Caused by|Mixin' client.log | head -80 || true
           echo "---- graphics ----"
           grep -iE 'backend|graphics|GLX|options' client.log | grep -v '^\s*at ' | head -20 || true
+          grep 'DK Mode hooks' client.log || true
           echo "---- checks ----"
           grep -qE 'Created: .*textures/atlas' client.log || { echo "Client never finished loading resources"; tail -80 client.log; exit 1; }
           grep -q 'Code Genie plugged in' client.log || { echo "Code Genie didn't start"; exit 1; }

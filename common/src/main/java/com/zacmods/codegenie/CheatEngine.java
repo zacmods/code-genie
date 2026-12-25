@@ -79,7 +79,7 @@ public final class CheatEngine {
 	// ------------------------------------------------------------------ state
 
 	public static boolean isOn(ServerPlayer player, Cheat cheat) {
-		return player.entityTags().contains(cheat.tag());
+		return player.getTags().contains(cheat.tag());
 	}
 
 	/** On, and not disabled in the server config. */
@@ -89,7 +89,7 @@ public final class CheatEngine {
 	}
 
 	public static int lives(ServerPlayer player) {
-		for (String tag : player.entityTags()) {
+		for (String tag : player.getTags()) {
 			if (tag.startsWith(LIVES_PREFIX)) {
 				try {
 					return Integer.parseInt(tag.substring(LIVES_PREFIX.length()));
@@ -103,7 +103,7 @@ public final class CheatEngine {
 	}
 
 	private static void setLives(ServerPlayer player, int lives) {
-		for (String tag : new ArrayList<>(player.entityTags())) {
+		for (String tag : new ArrayList<>(player.getTags())) {
 			if (tag.startsWith(LIVES_PREFIX)) {
 				player.removeTag(tag);
 			}
@@ -145,7 +145,7 @@ public final class CheatEngine {
 
 	/** Copies the codes (and banked lives) to the new player object after death or leaving The End. */
 	public static void copyFrom(ServerPlayer oldPlayer, ServerPlayer newPlayer) {
-		for (String tag : oldPlayer.entityTags()) {
+		for (String tag : oldPlayer.getTags()) {
 			if (tag.startsWith("codegenie.")) {
 				newPlayer.addTag(tag);
 			}
@@ -500,7 +500,7 @@ public final class CheatEngine {
 	private static WarpOrigin takeWarpOrigin(ServerPlayer player) {
 		WarpOrigin found = null;
 
-		for (String tag : new ArrayList<>(player.entityTags())) {
+		for (String tag : new ArrayList<>(player.getTags())) {
 			if (!tag.startsWith(WARP_PREFIX)) {
 				continue;
 			}
@@ -634,7 +634,7 @@ public final class CheatEngine {
 		}
 
 		// P-Wing flight is taken away at logout (see onLeave); give it back straight away.
-		boolean wasFlying = player.entityTags().contains(WAS_FLYING_TAG);
+		boolean wasFlying = player.getTags().contains(WAS_FLYING_TAG);
 		player.removeTag(WAS_FLYING_TAG);
 
 		if (isActive(player, Cheat.P_WING)) {
@@ -678,7 +678,7 @@ public final class CheatEngine {
 	}
 
 	private static int chatHints(ServerPlayer player) {
-		for (String tag : player.entityTags()) {
+		for (String tag : player.getTags()) {
 			if (tag.startsWith(HINT_PREFIX)) {
 				try {
 					return Integer.parseInt(tag.substring(HINT_PREFIX.length()));
@@ -692,7 +692,7 @@ public final class CheatEngine {
 	}
 
 	private static void setChatHints(ServerPlayer player, int count) {
-		for (String tag : new ArrayList<>(player.entityTags())) {
+		for (String tag : new ArrayList<>(player.getTags())) {
 			if (tag.startsWith(HINT_PREFIX)) {
 				player.removeTag(tag);
 			}

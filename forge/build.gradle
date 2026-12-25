@@ -63,7 +63,7 @@ processResources {
             'description'                : props.description,
             'minecraft_version_range'    : props.minecraft_version_range,
             'forge_loader_version_range' : props.forge_loader_version_range,
-            'forge_version'              : props.forge_version
+            'forge_min'                  : props.forge_min
     ]
     inputs.properties(expandProps)
     filesMatching('META-INF/mods.toml') {

@@ -23,7 +23,7 @@ public final class GenieConfig {
 
 	/**
 	 * Who may use codes when anyone else is in the world: "ops" (default, operators only),
-	 * "everyone", or "off". Permission mods can grant or deny the node {@code codegenie:use}.
+	 * "everyone", or "off". Permission mods can grant or deny the node {@code codegenie.use}.
 	 * Playing alone in singleplayer, codes always work, with or without Allow Cheats.
 	 */
 	public String access = "ops";

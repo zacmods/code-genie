@@ -2,7 +2,7 @@ package com.zacmods.codegenie.fabric;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
@@ -15,7 +15,7 @@ public final class CodeGenieFabricClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		CodeGenieClient.init();
-		KeyMappingHelper.registerKeyMapping(CodeGenieClient.openGenieKey());
+		KeyBindingHelper.registerKeyBinding(CodeGenieClient.openGenieKey());
 		ClientTickEvents.END_CLIENT_TICK.register(CodeGenieClient::endTick);
 		ClientPlayNetworking.registerGlobalReceiver(DkModePayload.TYPE, (payload, context) -> NetHooks.dkMode.accept(payload.on()));
 		ClientPlayNetworking.registerGlobalReceiver(HelloPayload.TYPE, (payload, context) -> context.client().execute(NetHooks.hello));

@@ -6,7 +6,7 @@ license = "${license}"
 modId = "${mod_id}"
 version = "${version}"
 displayName = "${mod_name}"
-iconFile = "assets/codegenie/icon.png"
+logoFile = "assets/codegenie/icon.png"
 authors = "${mod_author}"
 description = '''${description}'''
 
@@ -16,7 +16,7 @@ config = "codegenie.client.mixins.json"
 [[dependencies.${mod_id}]]
 modId = "neoforge"
 type = "required"
-versionRange = "[${neoforge_version},)"
+versionRange = "[${neoforge_min},)"
 ordering = "NONE"
 side = "BOTH"
 
