@@ -4,7 +4,9 @@ import net.minecraft.client.Minecraft;
 
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
 
 import com.zacmods.codegenie.client.CodeGenieClient;
 
@@ -13,10 +15,10 @@ final class CodeGenieForgeClient {
 	private CodeGenieForgeClient() {
 	}
 
-	static void init() {
+	static void init(IEventBus modBus) {
 		CodeGenieClient.init();
-		RegisterKeyMappingsEvent.BUS.addListener(event -> event.register(CodeGenieClient.openGenieKey()));
-		TickEvent.ClientTickEvent.Post.BUS.addListener(event -> CodeGenieClient.endTick(Minecraft.getInstance()));
-		ClientPlayerNetworkEvent.LoggingOut.BUS.addListener(event -> CodeGenieClient.onDisconnect());
+		modBus.addListener((RegisterKeyMappingsEvent event) -> event.register(CodeGenieClient.openGenieKey()));
+		MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent.Post event) -> CodeGenieClient.endTick(Minecraft.getInstance()));
+		MinecraftForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> CodeGenieClient.onDisconnect());
 	}
 }

@@ -3,9 +3,8 @@ package com.zacmods.codegenie.fabric;
 import java.nio.file.Path;
 
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionLevel;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -58,7 +57,7 @@ public final class CodeGenieFabric implements ModInitializer, Platform {
 	}
 
 	@Override
-	public boolean hasPermission(ServerPlayer player, Identifier node, PermissionLevel fallback) {
+	public boolean hasPermission(ServerPlayer player, ResourceLocation node, int fallback) {
 		boolean vanilla = Mc.hasLevel(player, fallback);
 		return PERMISSIONS_API ? FabricPermissions.check(player, node, vanilla) : vanilla;
 	}

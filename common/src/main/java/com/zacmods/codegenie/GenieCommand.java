@@ -12,7 +12,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
 
@@ -28,7 +28,7 @@ import com.zacmods.codegenie.core.CodeMatcher;
  * screen just sends this command.
  */
 public final class GenieCommand {
-	public static final Identifier USE_PERMISSION = Identifier.fromNamespaceAndPath(CodeGenie.MOD_ID, "use");
+	public static final ResourceLocation USE_PERMISSION = ResourceLocation.fromNamespaceAndPath(CodeGenie.MOD_ID, "use");
 
 	private GenieCommand() {
 	}

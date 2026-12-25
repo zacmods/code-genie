@@ -9,20 +9,23 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import org.joml.Vector3f;
+
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
@@ -31,7 +34,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 
-import net.minecraft.server.permissions.PermissionLevel;
 
 
 import com.zacmods.codegenie.core.Cheat;
@@ -57,8 +59,8 @@ public final class CheatEngine {
 			"minecraft:fireworks", "minecraft:in_fire", "minecraft:on_fire", "minecraft:campfire", "minecraft:lava",
 			"minecraft:hot_floor", "minecraft:explosion", "minecraft:player_explosion");
 
-	private static final DustParticleOptions BLOOD_DARK = new DustParticleOptions(0xFF7A0000, 1.6F);
-	private static final DustParticleOptions BLOOD_BRIGHT = new DustParticleOptions(0xFFC40000, 1.0F);
+	private static final DustParticleOptions BLOOD_DARK = new DustParticleOptions(new Vector3f(0x7A / 255.0F, 0.0F, 0.0F), 1.6F);
+	private static final DustParticleOptions BLOOD_BRIGHT = new DustParticleOptions(new Vector3f(0xC4 / 255.0F, 0.0F, 0.0F), 1.0F);
 
 	private static final Map<UUID, Integer> STAR_TIMERS = new HashMap<>();
 	/** Players whose codes are on hold because others are online and they lack permission. */
@@ -172,8 +174,8 @@ public final class CheatEngine {
 	}
 
 	/** Who may use codes (when others are online) if no permission mod decides: everyone, or operators. */
-	public static PermissionLevel usePermissionFallback() {
-		return CodeGenie.config().accessMode() == GenieConfig.Access.EVERYONE ? PermissionLevel.ALL : PermissionLevel.GAMEMASTERS;
+	public static int usePermissionFallback() {
+		return CodeGenie.config().accessMode() == GenieConfig.Access.EVERYONE ? Commands.LEVEL_ALL : Commands.LEVEL_GAMEMASTERS;
 	}
 
 	private static boolean othersOnline(ServerPlayer player) {
@@ -383,7 +385,7 @@ public final class CheatEngine {
 		}
 
 		if (cheat.skyfall) {
-			player.teleportTo(Mc.level(player), player.getX(), player.getY() + 150.0, player.getZ(), Set.of(), player.getYRot(), 30.0F, true);
+			player.teleportTo(Mc.level(player), player.getX(), player.getY() + 150.0, player.getZ(), Set.of(), player.getYRot(), 30.0F);
 			Mc.sound(player, "entity.firework_rocket.launch", 1.0F, 0.6F);
 		}
 
@@ -428,13 +430,13 @@ public final class CheatEngine {
 	/** Spawns mobs in a ring about 3 blocks around the player (cows for the cow level, a horse for the Cobra Car...). */
 	private static void spawnAround(ServerPlayer player, String entityId, int count) {
 		ServerLevel level = Mc.level(player);
-		EntityType<?> type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace(entityId));
+		EntityType<?> type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.withDefaultNamespace(entityId));
 
 		for (int i = 0; i < count; i++) {
 			double angle = i * 2.0 * Math.PI / Math.max(1, count) + player.getYRot() * Math.PI / 180.0;
 			BlockPos pos = new BlockPos((int) Math.floor(player.getX() - Math.sin(angle) * 3.0), (int) Math.floor(player.getY()),
 					(int) Math.floor(player.getZ() + Math.cos(angle) * 3.0));
-			type.spawn(level, pos, EntitySpawnReason.TRIGGERED);
+			type.spawn(level, pos, MobSpawnType.TRIGGERED);
 		}
 	}
 
@@ -464,7 +466,7 @@ public final class CheatEngine {
 			ServerLevel target = origin == null ? null : server.getLevel(origin.dimension());
 
 			if (origin != null && target != null) {
-				player.teleportTo(target, origin.x(), origin.y(), origin.z(), Set.of(), origin.yRot(), origin.xRot(), true);
+				player.teleportTo(target, origin.x(), origin.y(), origin.z(), Set.of(), origin.yRot(), origin.xRot());
 			} else {
 				warpToSurface(server, player);
 			}
@@ -483,7 +485,7 @@ public final class CheatEngine {
 
 		saveWarpOrigin(player);
 		buildLandingPad(end);
-		player.teleportTo(end, 100.5, 49.0, 0.5, Set.of(), 90.0F, 0.0F, true);
+		player.teleportTo(end, 100.5, 49.0, 0.5, Set.of(), 90.0F, 0.0F);
 		Mc.give(player, "slow_falling", 100, 0);
 		Mc.sound(player, "entity.enderman.teleport", 1.0F, 0.8F);
 		Mc.banner(player, "WORLD 8-1", ChatFormatting.LIGHT_PURPLE);
@@ -493,7 +495,7 @@ public final class CheatEngine {
 	private static void saveWarpOrigin(ServerPlayer player) {
 		takeWarpOrigin(player);
 		player.addTag(WARP_PREFIX + String.format(Locale.ROOT, "%s|%.3f|%.3f|%.3f|%.1f|%.1f",
-				player.level().dimension().identifier(), player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot()));
+				player.level().dimension().location(), player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot()));
 	}
 
 	/** Removes and returns the saved warp origin, or null if there isn't a readable one. */
@@ -509,7 +511,7 @@ public final class CheatEngine {
 
 			try {
 				String[] p = tag.substring(WARP_PREFIX.length()).split("\\|");
-				ResourceKey<Level> dimension = ResourceKey.create(Registries.DIMENSION, Identifier.parse(p[0]));
+				ResourceKey<Level> dimension = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(p[0]));
 				found = new WarpOrigin(dimension, Double.parseDouble(p[1]), Double.parseDouble(p[2]), Double.parseDouble(p[3]),
 						Float.parseFloat(p[4]), Float.parseFloat(p[5]));
 			} catch (RuntimeException e) {
@@ -536,7 +538,7 @@ public final class CheatEngine {
 	private static void warpToSurface(MinecraftServer server, ServerPlayer player) {
 		ServerLevel overworld = server.overworld();
 		BlockPos top = overworld.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.ZERO);
-		player.teleportTo(overworld, top.getX() + 0.5, top.getY() + 1.0, top.getZ() + 0.5, Set.of(), player.getYRot(), 0.0F, true);
+		player.teleportTo(overworld, top.getX() + 0.5, top.getY() + 1.0, top.getZ() + 0.5, Set.of(), player.getYRot(), 0.0F);
 	}
 
 	// ------------------------------------------------------------------ toggle upkeep
@@ -791,7 +793,7 @@ public final class CheatEngine {
 
 			// Bosses (Ender Dragon, Wither, Warden) shrug it off, like Bowser.
 			if (mob.isAlive() && mob.getMaxHealth() <= 100.0F) {
-				mob.hurtServer(level, level.damageSources().magic(), 100.0F);
+				mob.hurt(level.damageSources().magic(), 100.0F);
 			}
 		}
 
@@ -882,7 +884,7 @@ public final class CheatEngine {
 			if (player.level().dimension() == Level.END) {
 				ServerLevel end = Mc.level(player);
 				buildLandingPad(end);
-				player.teleportTo(end, 100.5, 49.0, 0.5, Set.of(), player.getYRot(), 0.0F, true);
+				player.teleportTo(end, 100.5, 49.0, 0.5, Set.of(), player.getYRot(), 0.0F);
 			} else {
 				warpToSurface(Mc.level(player).getServer(), player);
 			}
@@ -917,7 +919,7 @@ public final class CheatEngine {
 			knockingOut = true;
 
 			try {
-				entity.hurtServer(level, source, 10000.0F);
+				entity.hurt(source, 10000.0F);
 			} finally {
 				knockingOut = false;
 			}

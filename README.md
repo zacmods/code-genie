@@ -1,10 +1,10 @@
-# Code Genie (Fabric, NeoForge and Forge, Minecraft 1.21.11)
+# Code Genie (Fabric, NeoForge and Forge, Minecraft 1.21.1)
 
 A retro cheat cartridge for Minecraft. Press **G** (or use `/genie` and `/cheat`), punch in a famous old cheat code, and get a Minecraft version of what it did in the original game. `/genie list` shows the full codebook in game.
 
 ## Build the jar
 
-You need **JDK 25** to run the build tools. The mod itself is built for Java 21, which Minecraft 1.21.11 uses; Gradle downloads JDK 21 if you don't have it.
+You need **JDK 25** to run the build tools. The mod itself is built for Java 21, which Minecraft 1.21.1 uses; Gradle downloads JDK 21 if you don't have it.
 
 ```sh
 ./gradlew build            # Fabric and NeoForge
@@ -15,9 +15,9 @@ The mod jars are:
 
 | Loader | Jar |
 |---|---|
-| Fabric | `fabric/build/libs/codegenie-fabric-1.0.0+1.21.11.jar` |
-| NeoForge | `neoforge/build/libs/codegenie-neoforge-1.0.0+1.21.11.jar` |
-| Forge | `forge/build/libs/codegenie-forge-1.0.0+1.21.11.jar` |
+| Fabric | `fabric/build/libs/codegenie-fabric-1.0.0+1.21.1.jar` |
+| NeoForge | `neoforge/build/libs/codegenie-neoforge-1.0.0+1.21.1.jar` |
+| Forge | `forge/build/libs/codegenie-forge-1.0.0+1.21.1.jar` |
 
 Upload those, not the `-sources` jars.
 
@@ -54,7 +54,8 @@ common/src/main/java/com/zacmods/codegenie/      shared by all three loaders
   client/CodeGenieClient.java   G keybind
   client/GenieScreen.java       code-entry screen (sends /genie ... or /genie cheat ...)
   client/BigHeads.java          DK Mode head scaling
-  client/mixin/                 hooks into model posing for DK Mode
+  client/HeadPart.java          marks which model parts are heads
+  client/mixin/                 hooks into model building and drawing for DK Mode
 fabric/     Fabric entry points and fabric.mod.json
 neoforge/   NeoForge entry points and neoforge.mods.toml
 forge/      Forge entry points, mods.toml and its own Gradle build
@@ -79,7 +80,7 @@ Everything uses vanilla registry ids. Anything more unusual gets a `case` in `Ch
 
 ### Porting to another Minecraft version
 
-Bump the versions in the top-level `gradle.properties`: `minecraft_version`, `minecraft_version_range`, `neo_form_version`, `fabric_version`, `fabric_loader_version`, `neoforge_version` and `forge_version`, plus the oldest loader versions players may have (`fabric_loader_min`, `fabric_api_min`, `neoforge_min` and `forge_min`) (current values are on https://fabricmc.net/develop, https://projects.neoforged.net/neoforged/neoforge and https://files.minecraftforge.net). The Forge build reads the same file. Also set the resource pack format in `forge/src/main/resources/pack.mcmeta` to the new version's (Forge's MDK for that version has it). Effects, sounds and items are looked up by registry id strings (e.g. `"jump_boost"`), so most of `CheatEngine` stays the same between versions. The code screen, permissions, key bindings and Fabric's build plugin all changed between 1.21.11 and 26.1, so start from the branch closest to the version you want.
+Bump the versions in the top-level `gradle.properties`: `minecraft_version`, `minecraft_version_range`, `neo_form_version`, `fabric_version`, `fabric_loader_version`, `neoforge_version` and `forge_version`, plus the oldest loader versions players may have (`fabric_loader_min`, `fabric_api_min`, `neoforge_min` and `forge_min`) (current values are on https://fabricmc.net/develop, https://projects.neoforged.net/neoforged/neoforge and https://files.minecraftforge.net). The Forge build reads the same file. Also set the resource pack format in `forge/src/main/resources/pack.mcmeta` to the new version's (Forge's MDK for that version has it). Effects, sounds and items are looked up by registry id strings (e.g. `"jump_boost"`), so most of `CheatEngine` stays the same between versions. The code screen, permissions, key bindings and Fabric's build plugin all changed between 1.21.11 and 26.1, and entity models, damage, teleporting and keyboard input changed between 1.21.1 and 1.21.11, so start from the branch closest to the version you want.
 
 ## Minecraft versions
 
@@ -92,10 +93,11 @@ Each jar works with one Minecraft version (and that version's hotfixes). The jar
 | 26.2 | `26.2` | `multiloader-26.2` | `+26.2.jar` |
 | 26.1 | `26.1` | `multiloader-26.1` | `+26.1.jar` |
 | 1.21.11 | | `multiloader-1.21.11` | `+1.21.11.jar` |
+| 1.21.1 | | `multiloader-1.21.1` | `+1.21.1.jar` |
 
 To build an older version, run the build on its branch (Actions tab → pick the branch), or check it out and run the build commands above.
 
-The 1.21.11 jars work on Minecraft 1.21.11 only.
+The 1.21.1 jars work on Minecraft 1.21.1 only.
 
 On Fabric, Code Genie asks permission mods through [fabric-permissions-api](https://github.com/lucko/fabric-permissions-api), which mods such as LuckPerms include. Without one, the `access` setting and operator status decide. The permission is `codegenie.use`.
 

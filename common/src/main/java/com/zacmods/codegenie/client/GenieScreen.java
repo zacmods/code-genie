@@ -12,8 +12,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 
 import com.zacmods.codegenie.core.GenieCode;
@@ -252,9 +250,7 @@ public final class GenieScreen extends Screen {
 	}
 
 	@Override
-	public boolean keyPressed(KeyEvent event) {
-		int key = event.key();
-
+	public boolean keyPressed(int key, int scanCode, int modifiers) {
 		if (key == InputConstants.KEY_BACKSPACE) {
 			backspace();
 			return true;
@@ -300,7 +296,7 @@ public final class GenieScreen extends Screen {
 			}
 		}
 
-		return super.keyPressed(event);
+		return super.keyPressed(key, scanCode, modifiers);
 	}
 
 	/** 'A'-'Z', '0'-'9' or ' ' for those keys; 0 for anything else. */
@@ -322,9 +318,8 @@ public final class GenieScreen extends Screen {
 
 	/** Letters, digits, spaces and (only cosmetic, since cheat matching ignores it) punctuation. */
 	@Override
-	public boolean charTyped(CharacterEvent event) {
-		String text = event.codepointAsString();
-		char typed = text.length() == 1 ? Character.toUpperCase(text.charAt(0)) : 0;
+	public boolean charTyped(char character, int modifiers) {
+		char typed = Character.toUpperCase(character);
 
 		if (typed <= ' ' || typed > '~') {
 			// Space, or a character that no code uses: go by the key's position on a US keyboard.
@@ -334,7 +329,7 @@ public final class GenieScreen extends Screen {
 		this.lastKey = 0;
 
 		if (typed == 0) {
-			return super.charTyped(event);
+			return super.charTyped(character, modifiers);
 		}
 
 		if (this.cheatFocus) {

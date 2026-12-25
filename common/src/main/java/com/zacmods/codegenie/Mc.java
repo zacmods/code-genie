@@ -2,18 +2,14 @@ package com.zacmods.codegenie;
 
 import java.util.Optional;
 
-import org.jspecify.annotations.Nullable;
-
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionLevel;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
@@ -51,27 +47,18 @@ public final class Mc {
 		player.displayClientMessage(Component.literal(message).withStyle(color), true);
 	}
 
-	/** Vanilla's own check: is this player at least a moderator / gamemaster / admin / owner? */
-	public static boolean hasLevel(ServerPlayer player, PermissionLevel level) {
-		if (level == PermissionLevel.ALL) {
-			return true;
-		} else if (level == PermissionLevel.MODERATORS) {
-			return player.permissions().hasPermission(Permissions.COMMANDS_MODERATOR);
-		} else if (level == PermissionLevel.GAMEMASTERS) {
-			return player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
-		} else if (level == PermissionLevel.ADMINS) {
-			return player.permissions().hasPermission(Permissions.COMMANDS_ADMIN);
-		}
-
-		return player.permissions().hasPermission(Permissions.COMMANDS_OWNER);
+	/** Vanilla's own check: does this player have at least this operator level (0 = everyone, 2 = gamemaster...)? */
+	public static boolean hasLevel(ServerPlayer player, int level) {
+		return level <= 0 || player.hasPermissions(level);
 	}
 
 	public static ServerLevel level(ServerPlayer player) {
 		return (ServerLevel) player.level();
 	}
 
-	public static @Nullable Holder<MobEffect> effect(String id) {
-		Optional<Holder.Reference<MobEffect>> ref = BuiltInRegistries.MOB_EFFECT.get(Identifier.withDefaultNamespace(id));
+	/** The effect, or null (and a line in the log) if this Minecraft version doesn't have it. */
+	public static Holder<MobEffect> effect(String id) {
+		Optional<Holder.Reference<MobEffect>> ref = BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.withDefaultNamespace(id));
 
 		if (ref.isEmpty()) {
 			CodeGenie.LOGGER.warn("Unknown mob effect id minecraft:{}", id);
@@ -108,12 +95,12 @@ public final class Mc {
 	}
 
 	public static void sound(ServerPlayer player, String soundId, float volume, float pitch) {
-		Optional<SoundEvent> sound = BuiltInRegistries.SOUND_EVENT.getOptional(Identifier.withDefaultNamespace(soundId));
+		Optional<SoundEvent> sound = BuiltInRegistries.SOUND_EVENT.getOptional(ResourceLocation.withDefaultNamespace(soundId));
 		sound.ifPresent(s -> player.level().playSound(null, player.getX(), player.getY(), player.getZ(), s, SoundSource.PLAYERS, volume, pitch));
 	}
 
 	public static void giveItem(ServerPlayer player, String itemId, int count) {
-		Item item = BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(itemId));
+		Item item = BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(itemId));
 		ItemStack stack = new ItemStack(item, count);
 
 		if (stack.isEmpty()) {
@@ -128,6 +115,6 @@ public final class Mc {
 
 	/** "minecraft:fall", "minecraft:out_of_world", ... or "" if the type has no key. */
 	public static String damageType(DamageSource source) {
-		return source.typeHolder().unwrapKey().map(key -> key.identifier().toString()).orElse("");
+		return source.typeHolder().unwrapKey().map(key -> key.location().toString()).orElse("");
 	}
 }

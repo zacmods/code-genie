@@ -7,12 +7,12 @@ import java.util.List;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
@@ -20,7 +20,8 @@ import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
-import net.minecraftforge.eventbus.api.listener.Priority;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLEnvironment;
@@ -66,7 +67,7 @@ public final class CodeGenieForge implements Platform {
 		CodeGenie.init();
 
 		// Optional, so players without Code Genie (even unmodded clients) can still join.
-		channel = ChannelBuilder.named(Identifier.fromNamespaceAndPath(CodeGenie.MOD_ID, "main"))
+		channel = ChannelBuilder.named(ResourceLocation.fromNamespaceAndPath(CodeGenie.MOD_ID, "main"))
 				.networkProtocolVersion(1)
 				.optional()
 				.payloadChannel()
@@ -76,48 +77,54 @@ public final class CodeGenieForge implements Platform {
 				.addMain(HelloPayload.TYPE, cast(HelloPayload.CODEC), (payload, ctx) -> NetHooks.hello.run())
 				.build();
 
-		PermissionGatherEvent.Nodes.BUS.addListener(event -> event.addNodes(USE));
-		RegisterCommandsEvent.BUS.addListener(event -> GenieCommand.register(event.getDispatcher()));
-		PlayerEvent.PlayerLoggedInEvent.BUS.addListener(event -> {
+		IEventBus bus = MinecraftForge.EVENT_BUS;
+		bus.addListener((PermissionGatherEvent.Nodes event) -> event.addNodes(USE));
+		bus.addListener((RegisterCommandsEvent event) -> GenieCommand.register(event.getDispatcher()));
+		bus.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {
 			if (event.getEntity() instanceof ServerPlayer player) {
 				CheatEngine.onJoin(player);
 			}
 		});
-		PlayerEvent.PlayerLoggedOutEvent.BUS.addListener(event -> {
+		bus.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> {
 			if (event.getEntity() instanceof ServerPlayer player) {
 				CheatEngine.onLeave(player);
 			}
 		});
-		PlayerEvent.Clone.BUS.addListener(event -> {
+		bus.addListener((PlayerEvent.Clone event) -> {
 			if (event.getOriginal() instanceof ServerPlayer oldPlayer && event.getEntity() instanceof ServerPlayer newPlayer) {
 				CheatEngine.copyFrom(oldPlayer, newPlayer);
 			}
 		});
-		ServerStoppingEvent.BUS.addListener(event -> CheatEngine.onServerStopping(event.getServer()));
-		TickEvent.ServerTickEvent.Post.BUS.addListener(event -> {
+		bus.addListener((ServerStoppingEvent event) -> CheatEngine.onServerStopping(event.getServer()));
+		bus.addListener((TickEvent.ServerTickEvent.Post event) -> {
 			afterHits();
-			CheatEngine.tick(event.server());
+			CheatEngine.tick(event.getServer());
 		});
 
-		// Returning true cancels the event.
-		LivingAttackEvent.BUS.addListener(event ->
-				!event.getEntity().level().isClientSide() && !CheatEngine.allowDamage(event.getEntity(), event.getSource(), event.getAmount()));
-		LivingDeathEvent.BUS.addListener(Priority.HIGH, event ->
-				!event.getEntity().level().isClientSide() && !CheatEngine.allowDeath(event.getEntity(), event.getSource(), 0.0F));
-		// Monitors: they only watch, and run after every other listener has had its say.
-		LivingDamageEvent.BUS.addListener((event, cancelled) -> {
-			if (!cancelled && !event.getEntity().level().isClientSide() && event.getAmount() > 0.0F) {
+		bus.addListener((LivingAttackEvent event) -> {
+			if (!event.getEntity().level().isClientSide() && !CheatEngine.allowDamage(event.getEntity(), event.getSource(), event.getAmount())) {
+				event.setCanceled(true);
+			}
+		});
+		bus.addListener(EventPriority.HIGH, (LivingDeathEvent event) -> {
+			if (!event.getEntity().level().isClientSide() && !CheatEngine.allowDeath(event.getEntity(), event.getSource(), 0.0F)) {
+				event.setCanceled(true);
+			}
+		});
+		// These only watch: they run last, and only if no other listener cancelled the event.
+		bus.addListener(EventPriority.LOWEST, (LivingDamageEvent event) -> {
+			if (!event.getEntity().level().isClientSide() && event.getAmount() > 0.0F) {
 				HITS.add(new Hit(event.getEntity(), event.getSource(), event.getAmount()));
 			}
 		});
-		LivingDeathEvent.BUS.addListener((event, cancelled) -> {
-			if (!cancelled && !event.getEntity().level().isClientSide()) {
+		bus.addListener(EventPriority.LOWEST, (LivingDeathEvent event) -> {
+			if (!event.getEntity().level().isClientSide()) {
 				CheatEngine.afterDeath(event.getEntity(), event.getSource());
 			}
 		});
 
 		if (FMLEnvironment.dist.isClient()) {
-			CodeGenieForgeClient.init();
+			CodeGenieForgeClient.init(context.getModEventBus());
 		}
 	}
 
@@ -147,7 +154,7 @@ public final class CodeGenieForge implements Platform {
 	}
 
 	@Override
-	public boolean hasPermission(ServerPlayer player, Identifier node, PermissionLevel fallback) {
+	public boolean hasPermission(ServerPlayer player, ResourceLocation node, int fallback) {
 		return PermissionAPI.getPermission(player, USE);
 	}
 

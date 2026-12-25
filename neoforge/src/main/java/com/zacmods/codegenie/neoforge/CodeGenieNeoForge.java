@@ -3,9 +3,8 @@ package com.zacmods.codegenie.neoforge;
 import java.nio.file.Path;
 
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionLevel;
 
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -98,7 +97,7 @@ public final class CodeGenieNeoForge implements Platform {
 	}
 
 	@Override
-	public boolean hasPermission(ServerPlayer player, Identifier node, PermissionLevel fallback) {
+	public boolean hasPermission(ServerPlayer player, ResourceLocation node, int fallback) {
 		return PermissionAPI.getPermission(player, USE);
 	}
 

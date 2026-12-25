@@ -3,9 +3,8 @@ package com.zacmods.codegenie;
 import java.nio.file.Path;
 
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionLevel;
 
 /**
  * The few things Code Genie needs from the mod loader (Fabric, NeoForge or Forge).
@@ -17,9 +16,9 @@ public interface Platform {
 
 	/**
 	 * Whether {@code player} has the permission {@code node}. Permission mods can grant or deny it;
-	 * without one, the player needs {@code fallback} (see {@link Mc#hasLevel}).
+	 * without one, the player needs operator level {@code fallback} (see {@link Mc#hasLevel}).
 	 */
-	boolean hasPermission(ServerPlayer player, Identifier node, PermissionLevel fallback);
+	boolean hasPermission(ServerPlayer player, ResourceLocation node, int fallback);
 
 	/** Whether the player's client has Code Genie and can receive this message. */
 	boolean canSend(ServerPlayer player, CustomPacketPayload.Type<?> type);

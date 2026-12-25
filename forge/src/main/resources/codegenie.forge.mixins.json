@@ -3,9 +3,9 @@
 	"minVersion": "0.8",
 	"package": "com.zacmods.codegenie.client.mixin",
 	"client": [
-		"EntityModelMixin",
-		"HumanoidModelMixin",
-		"ModelPartAccessor"
+		"LivingEntityRendererMixin",
+		"ModelPartMixin",
+		"RenderLayerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

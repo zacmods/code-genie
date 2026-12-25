@@ -7,13 +7,12 @@ import java.lang.reflect.Method;
 
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
 
 import com.zacmods.codegenie.CodeGenie;
 import com.zacmods.codegenie.NetHooks;
-import com.zacmods.codegenie.client.mixin.ModelPartAccessor;
 
 /**
  * Client start-up shared by every loader. The loader calls {@link #init()} once, registers
@@ -35,7 +34,7 @@ public final class CodeGenieClient {
 	/** The G key. Made the first time it's asked for, so loaders can register it when they're ready. */
 	public static synchronized KeyMapping openGenieKey() {
 		if (openGenie == null) {
-			openGenie = new KeyMapping("key.codegenie.open", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, KeyMapping.Category.MISC);
+			openGenie = new KeyMapping("key.codegenie.open", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, KeyMapping.CATEGORY_MISC);
 		}
 
 		return openGenie;
@@ -54,16 +53,17 @@ public final class CodeGenieClient {
 		}
 	}
 
-	/** Logs whether the DK Mode hooks made it into the game (a mod loader can skip them without crashing). */
+	/** Logs whether the DK Mode hooks made it into the game (a mod loader can skip them without crashing) and work. */
 	private static void checkHooks() {
-		boolean parts = ModelPartAccessor.class.isAssignableFrom(ModelPart.class);
-		boolean humanoid = hasHook(HumanoidModel.class);
-		boolean entity = hasHook(EntityModel.class);
+		boolean parts = HeadPart.class.isAssignableFrom(ModelPart.class);
+		boolean entities = hasHook(LivingEntityRenderer.class);
+		boolean layers = hasHook(RenderLayer.class);
+		String test = parts ? BigHeads.selfTest() : "skipped";
 
-		if (parts && humanoid) {
-			CodeGenie.LOGGER.info("DK Mode hooks ready (humanoids: {}, other creatures: {})", humanoid, entity);
+		if (parts && entities && test.equals("ok")) {
+			CodeGenie.LOGGER.info("DK Mode hooks ready (entities: {}, clothing layers: {})", entities, layers);
 		} else {
-			CodeGenie.LOGGER.warn("DK Mode hooks missing (model parts: {}, humanoids: {}, other creatures: {})", parts, humanoid, entity);
+			CodeGenie.LOGGER.warn("DK Mode hooks missing (model parts: {}, entities: {}, clothing layers: {}, test: {})", parts, entities, layers, test);
 		}
 	}
 
