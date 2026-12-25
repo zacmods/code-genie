@@ -67,7 +67,7 @@ public final class CodeGenieNeoForge implements Platform {
 		});
 		bus.addListener((LivingDamageEvent.Post event) -> {
 			if (!event.getEntity().level().isClientSide()) {
-				CheatEngine.afterDamage(event.getEntity(), event.getSource(), event.getOriginalDamage(), event.getInflictedDamage(), false);
+				CheatEngine.afterDamage(event.getEntity(), event.getSource(), event.getOriginalDamage(), event.getNewDamage(), false);
 			}
 		});
 		bus.addListener(EventPriority.HIGH, (LivingDeathEvent event) -> {
