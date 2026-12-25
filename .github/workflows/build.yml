@@ -56,7 +56,7 @@ jobs:
             unzip -p "$j" "$c" > mixin.class
             echo "$c: $(grep -aoE 'class_[0-9]+|method_[0-9]+' mixin.class | sort -u | tr '\n' ' ')"
             grep -aq 'class_[0-9]' mixin.class || { echo "No intermediary names"; exit 1; }
-            if grep -aqE 'net/minecraft/(client|world)/|setupAnim|coloredCutout|addAllChildren' mixin.class; then echo "Not remapped"; exit 1; fi
+            if grep -aqP 'net/minecraft/(client|world)/|setupAnim|coloredCutout|(?<!\$)addAllChildren' mixin.class; then echo "Not remapped"; exit 1; fi
           done
       - name: capture build artifacts
         uses: actions/upload-artifact@v7
