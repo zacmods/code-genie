@@ -6,9 +6,18 @@ import java.util.WeakHashMap;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 
+import com.zacmods.codegenie.CodeGenie;
 import com.zacmods.codegenie.client.mixin.ModelPartAccessor;
 
 /**
@@ -53,5 +62,40 @@ public final class BigHeads {
 			}
 		});
 		return found[0];
+	}
+
+	/** Whether a humanoid's head really grows when it's posed with DK Mode on, and shrinks back with it off. */
+	static boolean worksOnHumanoids() {
+		ModelPart root = LayerDefinition.create(HumanoidModel.createMesh(CubeDeformation.NONE, 0.0F), 64, 64).bakeRoot();
+		HumanoidModel<HumanoidRenderState> model = new HumanoidModel<>(root);
+		return works(root, () -> model.setupAnim(new HumanoidRenderState()));
+	}
+
+	/** The same for any other creature: a bare model with nothing but a head. */
+	static boolean worksOnCreatures() {
+		MeshDefinition mesh = new MeshDefinition();
+		mesh.getRoot().addOrReplaceChild("head", CubeListBuilder.create(), PartPose.ZERO);
+		ModelPart root = LayerDefinition.create(mesh, 64, 64).bakeRoot();
+		EntityModel<EntityRenderState> model = new EntityModel<>(root) {
+		};
+		return works(root, () -> model.setupAnim(new EntityRenderState()));
+	}
+
+	private static boolean works(ModelPart root, Runnable pose) {
+		boolean before = enabled;
+
+		try {
+			enabled = true;
+			pose.run();
+			boolean grew = root.getChild("head").xScale == SCALE;
+			enabled = false;
+			pose.run();
+			return grew && root.getChild("head").xScale == 1.0F;
+		} catch (RuntimeException e) {
+			CodeGenie.LOGGER.debug("DK Mode check failed", e);
+			return false;
+		} finally {
+			enabled = before;
+		}
 	}
 }
