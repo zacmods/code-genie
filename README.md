@@ -10,7 +10,7 @@ You need **JDK 25** (Minecraft 26.x requires Java 25).
 ./gradlew build
 ```
 
-The mod jar is `build/libs/codegenie-1.0.0+26.1.jar`. Upload that one, not the `-sources` jar.
+The mod jar is `build/libs/codegenie-1.0.1+26.1.jar`. Upload that one, not the `-sources` jar.
 
 **No local Java?** Push this folder to a GitHub repository. The included workflow (`.github/workflows/build.yml`) builds on every push. Download the jar from the run's **codegenie-jar** artifact.
 
