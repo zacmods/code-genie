@@ -15,9 +15,9 @@ The mod jars are:
 
 | Loader | Jar |
 |---|---|
-| Fabric | `fabric/build/libs/codegenie-fabric-1.0.0+26.4.jar` |
-| NeoForge | `neoforge/build/libs/codegenie-neoforge-1.0.0+26.4.jar` |
-| Forge | `forge/build/libs/codegenie-forge-1.0.0+26.4.jar` |
+| Fabric | `fabric/build/libs/codegenie-fabric-1.0.1+26.4.jar` |
+| NeoForge | `neoforge/build/libs/codegenie-neoforge-1.0.1+26.4.jar` |
+| Forge | `forge/build/libs/codegenie-forge-1.0.1+26.4.jar` |
 
 Upload those, not the `-sources` jars.
 
